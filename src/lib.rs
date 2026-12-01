@@ -1084,6 +1084,465 @@ impl HiThinkFinancialClient {
 
 		self.request(PATH, Some(req)).await
 	}
+
+	/// 查询期货品种目录及交易属性。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/futures/varieties/list>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-varieties/)
+	pub async fn futures_varieties_list(
+		&self,
+	) -> anyhow::Result<types::FuturesVarietiesListResponse> {
+		const PATH: &str = "api/futures/varieties/list";
+
+		self.request(PATH, None::<()>).await
+	}
+
+	/// 查询期货品种所属板块。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/futures/variety-plates/list>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-variety-plates/)
+	pub async fn futures_variety_plates_list(
+		&self,
+	) -> anyhow::Result<types::FuturesVarietyPlatesListResponse> {
+		const PATH: &str = "api/futures/variety-plates/list";
+
+		self.request(PATH, None::<()>).await
+	}
+
+	/// 查询期货主连资料。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/futures/contracts/main-continuous-list>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-contracts-extended/#futures-main-continuous)
+	pub async fn futures_contracts_main_continuous_list(
+		&self,
+	) -> anyhow::Result<types::FuturesContractsMainContinuousListResponse> {
+		const PATH: &str = "api/futures/contracts/main-continuous-list";
+
+		self.request(PATH, None::<()>).await
+	}
+
+	/// 查询期货主力合约。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/futures/contracts/main-list>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-contracts-extended/#futures-main-contracts)
+	pub async fn futures_contracts_main_list(
+		&self,
+	) -> anyhow::Result<types::FuturesContractsMainListResponse> {
+		const PATH: &str = "api/futures/contracts/main-list";
+
+		self.request(PATH, None::<()>).await
+	}
+
+	/// 查询期货次主力合约。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/futures/contracts/secondary-main-list>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-contracts-extended/#futures-secondary-main-contracts)
+	pub async fn futures_contracts_secondary_main_list(
+		&self,
+	) -> anyhow::Result<types::FuturesContractsSecondaryMainListResponse> {
+		const PATH: &str = "api/futures/contracts/secondary-main-list";
+
+		self.request(PATH, None::<()>).await
+	}
+
+	/// 查询期货商品指数合约列表。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/futures/contracts/commodity-index-list>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-contracts-extended/#futures-commodity-indexes)
+	pub async fn futures_contracts_commodity_index_list(
+		&self,
+	) -> anyhow::Result<types::FuturesContractsCommodityIndexListResponse> {
+		const PATH: &str = "api/futures/contracts/commodity-index-list";
+
+		self.request(PATH, None::<()>).await
+	}
+
+	/// 按完整同花顺代码查询期货合约详情。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/futures/contracts/detail>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-reference/#contracts-detail)
+	pub async fn futures_contracts_detail(
+		&self,
+		req: types::FuturesContractsDetailRequest,
+	) -> anyhow::Result<types::FuturesContractsDetailResponse> {
+		const PATH: &str = "api/futures/contracts/detail";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 分页查询期货合约基础资料。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/futures/contracts/list>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-reference/#contracts-list)
+	pub async fn futures_contracts_list(
+		&self,
+		req: types::FuturesContractsListRequest,
+	) -> anyhow::Result<types::FuturesContractsListResponse> {
+		const PATH: &str = "api/futures/contracts/list";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 查询期货合约或商品指数的 K 线行情。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/futures/prices/daily>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-prices/#prices-daily)
+	pub async fn futures_prices_daily(
+		&self,
+		req: types::FuturesPricesDailyRequest,
+	) -> anyhow::Result<types::FuturesPricesDailyResponse> {
+		const PATH: &str = "api/futures/prices/daily";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 查询期货合约或商品指数的分时行情。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/futures/prices/intraday>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-prices/#prices-intraday)
+	pub async fn futures_prices_intraday(
+		&self,
+		req: types::FuturesPricesIntradayRequest,
+	) -> anyhow::Result<types::FuturesPricesIntradayResponse> {
+		const PATH: &str = "api/futures/prices/intraday";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 查询期货合约在日期区间内的交易日和交易时段安排。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/futures/calendar/trading-schedule>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-calendar/)
+	pub async fn futures_calendar_trading_schedule(
+		&self,
+		req: types::FuturesCalendarTradingScheduleRequest,
+	) -> anyhow::Result<types::FuturesCalendarTradingScheduleResponse> {
+		const PATH: &str = "api/futures/calendar/trading-schedule";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 查询期货合约最近交易日的交易时间轴。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/futures/calendar/session-timeline>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-session-timeline/)
+	pub async fn futures_calendar_session_timeline(
+		&self,
+		req: types::FuturesCalendarSessionTimelineRequest,
+	) -> anyhow::Result<types::FuturesCalendarSessionTimelineResponse> {
+		const PATH: &str = "api/futures/calendar/session-timeline";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 查询期货主连最新基差。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/futures/basis/main-continuous-latest>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-basis/#basis-main-continuous-latest)
+	pub async fn futures_basis_main_continuous_latest(
+		&self,
+	) -> anyhow::Result<types::FuturesBasisMainContinuousLatestResponse> {
+		const PATH: &str = "api/futures/basis/main-continuous-latest";
+
+		self.request(PATH, None::<()>).await
+	}
+
+	/// 查询期货合约的历史基差。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/futures/basis/historical>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-basis/#basis-historical)
+	pub async fn futures_basis_historical(
+		&self,
+		req: types::FuturesBasisHistoricalRequest,
+	) -> anyhow::Result<types::FuturesBasisHistoricalResponse> {
+		const PATH: &str = "api/futures/basis/historical";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 查询期货合约的历史仓单数据。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/futures/warehouse-receipts/historical>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-warehouse-receipts/)
+	pub async fn futures_warehouse_receipts_historical(
+		&self,
+		req: types::FuturesWarehouseReceiptsHistoricalRequest,
+	) -> anyhow::Result<types::FuturesWarehouseReceiptsHistoricalResponse> {
+		const PATH: &str = "api/futures/warehouse-receipts/historical";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 查询期货品种指定交易日的汇总持仓。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/futures/positions/variety-daily>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-positions/#positions-variety-daily)
+	pub async fn futures_positions_variety_daily(
+		&self,
+		req: types::FuturesPositionsVarietyDailyRequest,
+	) -> anyhow::Result<types::FuturesPositionsVarietyDailyResponse> {
+		const PATH: &str = "api/futures/positions/variety-daily";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 查询多个期货品种的公司日持仓。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/futures/positions/company-variety-daily>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-positions/#positions-company-variety-daily)
+	pub async fn futures_positions_company_variety_daily(
+		&self,
+		req: types::FuturesPositionsCompanyVarietyDailyRequest,
+	) -> anyhow::Result<types::FuturesPositionsCompanyVarietyDailyResponse> {
+		const PATH: &str = "api/futures/positions/company-variety-daily";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 查询期货合约指定交易日的公司持仓与均价序列。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/futures/positions/contract-daily>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-positions/#positions-contract-daily)
+	pub async fn futures_positions_contract_daily(
+		&self,
+		req: types::FuturesPositionsContractDailyRequest,
+	) -> anyhow::Result<types::FuturesPositionsContractDailyResponse> {
+		const PATH: &str = "api/futures/positions/contract-daily";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 查询指定期货公司在日期区间内的合约历史持仓。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/futures/positions/contract-historical>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-positions/#positions-contract-historical)
+	pub async fn futures_positions_contract_historical(
+		&self,
+		req: types::FuturesPositionsContractHistoricalRequest,
+	) -> anyhow::Result<types::FuturesPositionsContractHistoricalResponse> {
+		const PATH: &str = "api/futures/positions/contract-historical";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 查询期货公司列表。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/futures/positions/company-list>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-positions/#positions-company-list)
+	pub async fn futures_positions_company_list(
+		&self,
+	) -> anyhow::Result<types::FuturesPositionsCompanyListResponse> {
+		const PATH: &str = "api/futures/positions/company-list";
+
+		self.request(PATH, None::<()>).await
+	}
+
+	/// 查询期权品种目录及交易属性。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/options/varieties/list>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/options-varieties/)
+	pub async fn options_varieties_list(
+		&self,
+	) -> anyhow::Result<types::OptionsVarietiesListResponse> {
+		const PATH: &str = "api/options/varieties/list";
+
+		self.request(PATH, None::<()>).await
+	}
+
+	/// 分页查询期权合约基础资料。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/options/contracts/list>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/options-reference/#contracts-list)
+	pub async fn options_contracts_list(
+		&self,
+		req: types::OptionsContractsListRequest,
+	) -> anyhow::Result<types::OptionsContractsListResponse> {
+		const PATH: &str = "api/options/contracts/list";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 按完整同花顺代码查询期权合约详情。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/options/contracts/detail>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/options-reference/#contracts-detail)
+	pub async fn options_contracts_detail(
+		&self,
+		req: types::OptionsContractsDetailRequest,
+	) -> anyhow::Result<types::OptionsContractsDetailResponse> {
+		const PATH: &str = "api/options/contracts/detail";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 查询期权合约的 K 线行情。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/options/prices/daily>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/options-prices/#prices-daily)
+	pub async fn options_prices_daily(
+		&self,
+		req: types::OptionsPricesDailyRequest,
+	) -> anyhow::Result<types::OptionsPricesDailyResponse> {
+		const PATH: &str = "api/options/prices/daily";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 查询期权合约的分时行情。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/options/prices/intraday>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/options-prices/#prices-intraday)
+	pub async fn options_prices_intraday(
+		&self,
+		req: types::OptionsPricesIntradayRequest,
+	) -> anyhow::Result<types::OptionsPricesIntradayResponse> {
+		const PATH: &str = "api/options/prices/intraday";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 查询期权合约最近交易日的交易时间轴。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/options/calendar/session-timeline>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/options-session-timeline/)
+	pub async fn options_calendar_session_timeline(
+		&self,
+		req: types::OptionsCalendarSessionTimelineRequest,
+	) -> anyhow::Result<types::OptionsCalendarSessionTimelineResponse> {
+		const PATH: &str = "api/options/calendar/session-timeline";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 查询日期范围内的资讯异动解读。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/news/anomaly/analysis>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/news-anomaly-analysis/)
+	pub async fn news_anomaly_analysis(
+		&self,
+		req: types::NewsAnomalyAnalysisRequest,
+	) -> anyhow::Result<types::NewsAnomalyAnalysisResponse> {
+		const PATH: &str = "api/news/anomaly/analysis";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 查询密文资讯详情。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/news/article/detail>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/news-article-detail/)
+	pub async fn news_article_detail(
+		&self,
+		req: types::NewsArticleDetailRequest,
+	) -> anyhow::Result<types::NewsArticleDetailResponse> {
+		const PATH: &str = "api/news/article/detail";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 按栏目及分页序号查询快讯列表。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/news/flash/list>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/news-flash/#快讯列表)
+	pub async fn news_flash_list(
+		&self,
+		req: types::NewsFlashListRequest,
+	) -> anyhow::Result<types::NewsFlashListResponse> {
+		const PATH: &str = "api/news/flash/list";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 按调用方已知序号和创建时间刷新快讯。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/news/flash/refresh>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/news-flash/#快讯刷新)
+	pub async fn news_flash_refresh(
+		&self,
+		req: types::NewsFlashRefreshRequest,
+	) -> anyhow::Result<types::NewsFlashRefreshResponse> {
+		const PATH: &str = "api/news/flash/refresh";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 按不透明公告序号查询公告详情与结构化解读。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/news/notice/detail>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/news-notice-detail/)
+	pub async fn news_notice_detail(
+		&self,
+		req: types::NewsNoticeDetailRequest,
+	) -> anyhow::Result<types::NewsNoticeDetailResponse> {
+		const PATH: &str = "api/news/notice/detail";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 查询指定标的的个股分时新闻并支持游标翻页。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/news/stock/timeline-list>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/news-stock-timeline/)
+	pub async fn news_stock_timeline_list(
+		&self,
+		req: types::NewsStockTimelineListRequest,
+	) -> anyhow::Result<types::NewsStockTimelineListResponse> {
+		const PATH: &str = "api/news/stock/timeline-list";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 按栏目查询热门深度专题并支持游标分页。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/news/topic/hot-list>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/news-topics/)
+	pub async fn news_topic_hot_list(
+		&self,
+		req: types::NewsTopicHotListRequest,
+	) -> anyhow::Result<types::NewsTopicHotListResponse> {
+		const PATH: &str = "api/news/topic/hot-list";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 分页查询港股公司递表记录。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/hk-share/ipo/application-list>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/hk-share-ipo/)
+	pub async fn hk_share_ipo_application_list(
+		&self,
+		req: types::HkShareIpoApplicationListRequest,
+	) -> anyhow::Result<types::HkShareIpoApplicationListResponse> {
+		const PATH: &str = "api/hk-share/ipo/application-list";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 查询港股可认购或待上市新股日历。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/hk-share/ipo/calendar-list>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/hk-share-ipo/)
+	pub async fn hk_share_ipo_calendar_list(
+		&self,
+		req: types::HkShareIpoCalendarListRequest,
+	) -> anyhow::Result<types::HkShareIpoCalendarListResponse> {
+		const PATH: &str = "api/hk-share/ipo/calendar-list";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 按发行记录标识查询港股新股发行详情。
+	///
+	/// 接口地址为 GET <https://fuyao.aicubes.cn/api/hk-share/ipo/issue-detail>。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/hk-share-ipo/)
+	pub async fn hk_share_ipo_issue_detail(
+		&self,
+		req: types::HkShareIpoIssueDetailRequest,
+	) -> anyhow::Result<types::HkShareIpoIssueDetailResponse> {
+		const PATH: &str = "api/hk-share/ipo/issue-detail";
+
+		self.request(PATH, Some(req)).await
+	}
 }
 
 #[cfg(test)]

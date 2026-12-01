@@ -4188,3 +4188,1872 @@ mod tests {
 		assert_eq!(drawdowns.item[0].month, None);
 	}
 }
+
+/// 期货品种列表响应。
+///
+/// 对应 GET /api/futures/varieties/list。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-varieties/)。
+#[derive(Debug, Deserialize)]
+pub struct FuturesVarietiesListResponse {
+	/// 数据时间，Unix 毫秒时间戳。
+	pub timestamp: i64,
+	/// 期货品种列表。
+	#[serde(default)]
+	pub item: Vec<FuturesVarietiesListItem>,
+}
+
+/// 期货品种列表中的品种及交易属性。
+#[derive(Debug, Deserialize)]
+pub struct FuturesVarietiesListItem {
+	/// 品种代码。
+	pub variety_code: Option<String>,
+	/// 行情代码。
+	pub quote_code: Option<String>,
+	/// 品种名称。
+	pub name: Option<String>,
+	/// 交易所代码。
+	pub exchange_code: Option<String>,
+	/// 交易所名称。
+	pub exchange_name: Option<String>,
+	/// 是否包含夜盘。
+	pub has_night_session: Option<bool>,
+	/// 保证金率。
+	pub margin_rate: Option<f64>,
+	/// 资金流原值。
+	pub capital_flow: Option<f64>,
+	/// 多空比。
+	pub long_short_ratio: Option<f64>,
+	/// 品种交易单位数量。
+	pub trade_amount: Option<f64>,
+	/// 价格系数。
+	pub price_coefficient: Option<f64>,
+	/// 价格单位。
+	pub price_unit: Option<String>,
+	/// 交易单位。
+	pub trade_unit: Option<String>,
+	/// 最小变动价位。
+	pub tick_size: Option<f64>,
+	/// 合约乘数。
+	pub contract_multiplier: Option<f64>,
+	/// 主力合约完整同花顺代码。
+	pub main_contract_thscode: Option<String>,
+	/// 交易手续费。
+	pub transaction_fee: Option<f64>,
+	/// 交易手续费率。
+	pub transaction_fee_rate: Option<f64>,
+	/// 交易时段列表。
+	#[serde(default)]
+	pub trade_sessions: Vec<FuturesVarietiesListTradeSession>,
+}
+
+/// 期货品种资料中的交易时段。
+#[derive(Debug, Deserialize)]
+pub struct FuturesVarietiesListTradeSession {
+	/// 时段开始时间，保留来源字符串格式。
+	pub start_time: Option<String>,
+	/// 时段结束时间，保留来源字符串格式。
+	pub end_time: Option<String>,
+	/// 时段类型。
+	pub session_type: Option<String>,
+}
+
+/// 期货品种板块列表响应。
+///
+/// 对应 GET /api/futures/variety-plates/list。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-variety-plates/)。
+#[derive(Debug, Deserialize)]
+pub struct FuturesVarietyPlatesListResponse {
+	/// 数据时间，Unix 毫秒时间戳。
+	pub timestamp: i64,
+	/// 品种板块列表。
+	#[serde(default)]
+	pub item: Vec<FuturesVarietyPlatesListItem>,
+}
+
+/// 期货品种板块列表中的板块映射。
+#[derive(Debug, Deserialize)]
+pub struct FuturesVarietyPlatesListItem {
+	/// 品种代码。
+	pub variety_code: Option<String>,
+	/// 品种名称。
+	pub name: Option<String>,
+	/// 板块层级。
+	pub plate_level: Option<i64>,
+	/// 板块名称。
+	pub plate_name: Option<String>,
+}
+
+/// 期货主连资料列表响应。
+///
+/// 对应 GET /api/futures/contracts/main-continuous-list。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-contracts-extended/#futures-main-continuous)。
+#[derive(Debug, Deserialize)]
+pub struct FuturesContractsMainContinuousListResponse {
+	/// 数据时间，Unix 毫秒时间戳。
+	pub timestamp: i64,
+	/// 期货主连资料列表。
+	#[serde(default)]
+	pub item: Vec<FuturesContractsMainContinuousListItem>,
+}
+
+/// 期货主连的基础资料。
+#[derive(Debug, Deserialize)]
+pub struct FuturesContractsMainContinuousListItem {
+	/// 主连完整同花顺代码。
+	pub thscode: Option<String>,
+	/// 主连纯代码。
+	pub ticker: Option<String>,
+	/// 主连名称。
+	pub name: Option<String>,
+	/// 品种代码。
+	pub variety_code: Option<String>,
+	/// 品种名称。
+	pub variety_name: Option<String>,
+	/// 交易所代码。
+	pub exchange_code: Option<String>,
+	/// 分时访问次数。
+	pub minute_visit_count: Option<i64>,
+	/// K 线访问次数。
+	pub kline_visit_count: Option<i64>,
+	/// 统计日期。
+	pub statistics_date: Option<String>,
+}
+
+/// 期货主力合约列表响应。
+///
+/// 对应 GET /api/futures/contracts/main-list。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-contracts-extended/#futures-main-contracts)。
+#[derive(Debug, Deserialize)]
+pub struct FuturesContractsMainListResponse {
+	/// 数据时间，Unix 毫秒时间戳。
+	pub timestamp: i64,
+	/// 期货主力合约列表。
+	#[serde(default)]
+	pub item: Vec<FuturesContractsMainListItem>,
+}
+
+/// 期货主力合约资料。
+#[derive(Debug, Deserialize)]
+pub struct FuturesContractsMainListItem {
+	/// 合约完整同花顺代码。
+	pub thscode: Option<String>,
+	/// 合约纯代码。
+	pub ticker: Option<String>,
+	/// 合约名称。
+	pub name: Option<String>,
+	/// 品种代码。
+	pub variety_code: Option<String>,
+	/// 品种名称。
+	pub variety_name: Option<String>,
+	/// 交易所代码。
+	pub exchange_code: Option<String>,
+	/// 合约上市日期。
+	pub list_date: Option<String>,
+	/// 合约上市结束日期。
+	pub end_date: Option<String>,
+	/// 最后交易日。
+	pub last_trade_date: Option<String>,
+	/// 最后交割日。
+	pub last_delivery_date: Option<String>,
+	/// 保证金率。
+	pub margin_rate: Option<f64>,
+	/// 交易手续费。
+	pub transaction_fee: Option<f64>,
+	/// 交易手续费率。
+	pub transaction_fee_rate: Option<f64>,
+}
+
+/// 期货次主力合约列表响应。
+///
+/// 对应 GET /api/futures/contracts/secondary-main-list。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-contracts-extended/#futures-secondary-main-contracts)。
+#[derive(Debug, Deserialize)]
+pub struct FuturesContractsSecondaryMainListResponse {
+	/// 数据时间，Unix 毫秒时间戳。
+	pub timestamp: i64,
+	/// 期货次主力合约列表。
+	#[serde(default)]
+	pub item: Vec<FuturesContractsSecondaryMainListItem>,
+}
+
+/// 期货次主力合约资料。
+#[derive(Debug, Deserialize)]
+pub struct FuturesContractsSecondaryMainListItem {
+	/// 合约完整同花顺代码。
+	pub thscode: Option<String>,
+	/// 合约纯代码。
+	pub ticker: Option<String>,
+	/// 合约名称。
+	pub name: Option<String>,
+	/// 品种代码。
+	pub variety_code: Option<String>,
+	/// 品种名称。
+	pub variety_name: Option<String>,
+	/// 交易所代码。
+	pub exchange_code: Option<String>,
+	/// 合约上市日期。
+	pub list_date: Option<String>,
+	/// 合约上市结束日期。
+	pub end_date: Option<String>,
+	/// 最后交易日。
+	pub last_trade_date: Option<String>,
+	/// 最后交割日。
+	pub last_delivery_date: Option<String>,
+	/// 保证金率。
+	pub margin_rate: Option<f64>,
+	/// 交易手续费。
+	pub transaction_fee: Option<f64>,
+	/// 交易手续费率。
+	pub transaction_fee_rate: Option<f64>,
+}
+
+/// 期货商品指数合约列表响应。
+///
+/// 对应 GET /api/futures/contracts/commodity-index-list。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-contracts-extended/#futures-commodity-indexes)。
+#[derive(Debug, Deserialize)]
+pub struct FuturesContractsCommodityIndexListResponse {
+	/// 数据时间，Unix 毫秒时间戳。
+	pub timestamp: i64,
+	/// 商品指数合约列表。
+	#[serde(default)]
+	pub item: Vec<FuturesContractsCommodityIndexListItem>,
+}
+
+/// 期货商品指数合约的基础资料。
+#[derive(Debug, Deserialize)]
+pub struct FuturesContractsCommodityIndexListItem {
+	/// 商品指数完整同花顺代码。
+	pub thscode: Option<String>,
+	/// 商品指数纯代码。
+	pub ticker: Option<String>,
+	/// 商品指数名称。
+	pub name: Option<String>,
+	/// 上市日期。
+	pub list_date: Option<String>,
+	/// 合约上市结束日期。
+	pub end_date: Option<String>,
+}
+
+/// 期货合约详情请求参数。
+///
+/// 对应 GET /api/futures/contracts/detail。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-reference/#contracts-detail)。
+#[derive(Debug, Serialize)]
+pub struct FuturesContractsDetailRequest {
+	/// 期货合约完整同花顺代码。
+	pub thscode: String,
+}
+
+/// 期货合约详情响应。
+///
+/// 对应 GET /api/futures/contracts/detail。
+#[derive(Debug, Deserialize)]
+pub struct FuturesContractsDetailResponse {
+	/// 数据时间，Unix 毫秒时间戳。
+	pub timestamp: i64,
+	/// 合约完整同花顺代码。
+	pub thscode: Option<String>,
+	/// 合约纯代码。
+	pub ticker: Option<String>,
+	/// 合约名称。
+	pub name: Option<String>,
+	/// 品种代码。
+	pub variety_code: Option<String>,
+	/// 品种名称。
+	pub variety_name: Option<String>,
+	/// 交易所代码。
+	pub exchange_code: Option<String>,
+	/// 合约上市日期。
+	pub list_date: Option<String>,
+	/// 合约上市结束日期。
+	pub end_date: Option<String>,
+	/// 最后交易日。
+	pub last_trade_date: Option<String>,
+	/// 最后交割日。
+	pub last_delivery_date: Option<String>,
+}
+
+/// 期货合约目录分页请求参数。
+///
+/// 对应 GET /api/futures/contracts/list。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-reference/#contracts-list)。
+#[derive(Debug, Serialize)]
+pub struct FuturesContractsListRequest {
+	/// 单页条数，省略时服务端默认 100，范围为 1 至 1000。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub limit: Option<u16>,
+	/// 分页偏移量，省略时服务端默认 0。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub offset: Option<u64>,
+}
+
+/// 期货合约目录分页响应。
+///
+/// 对应 GET /api/futures/contracts/list。
+#[derive(Debug, Deserialize)]
+pub struct FuturesContractsListResponse {
+	/// 数据时间，Unix 毫秒时间戳。
+	pub timestamp: i64,
+	/// 合约总数。
+	pub total: i64,
+	/// 当前页合约资料。
+	#[serde(default)]
+	pub item: Vec<FuturesContractsListItem>,
+}
+
+/// 期货合约目录中的合约资料。
+#[derive(Debug, Deserialize)]
+pub struct FuturesContractsListItem {
+	/// 合约完整同花顺代码。
+	pub thscode: Option<String>,
+	/// 合约纯代码。
+	pub ticker: Option<String>,
+	/// 合约名称。
+	pub name: Option<String>,
+	/// 交易所代码。
+	pub exchange_code: Option<String>,
+	/// 品种代码。
+	pub variety_code: Option<String>,
+	/// 合约上市日期。
+	pub list_date: Option<String>,
+	/// 合约上市结束日期。
+	pub end_date: Option<String>,
+	/// 最后交易日。
+	pub last_trade_date: Option<String>,
+	/// 最后交割日。
+	pub last_delivery_date: Option<String>,
+}
+
+/// 期货日线行情请求参数。
+///
+/// 对应 GET /api/futures/prices/daily。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-prices/#prices-daily)。
+#[derive(Debug, Serialize)]
+pub struct FuturesPricesDailyRequest {
+	/// 期货合约或商品指数完整同花顺代码。
+	pub thscode: String,
+	/// 查询窗口起始 Unix 毫秒时间戳，须与 end 同时提供。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub start: Option<i64>,
+	/// 查询窗口结束 Unix 毫秒时间戳，须与 start 同时提供且不早于 start。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub end: Option<i64>,
+	/// K 线周期；端外仅支持 day_1。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub time_period: Option<String>,
+}
+
+/// 期货日线行情响应。
+///
+/// 对应 GET /api/futures/prices/daily。
+#[derive(Debug, Deserialize)]
+pub struct FuturesPricesDailyResponse {
+	/// 数据生成时间，Unix 毫秒时间戳。
+	pub timestamp: i64,
+	/// 期货合约或商品指数完整同花顺代码。
+	pub thscode: String,
+	/// 实际返回的 K 线周期。
+	pub interval: String,
+	/// 期货 K 线记录。
+	#[serde(default)]
+	pub item: Vec<FuturesPricesDailyItem>,
+}
+
+/// 期货日线行情中的一根 K 线。
+#[derive(Debug, Deserialize)]
+pub struct FuturesPricesDailyItem {
+	/// K 线时间，Unix 毫秒时间戳。
+	pub timestamp: Option<i64>,
+	/// 开盘价。
+	pub open_price: Option<f64>,
+	/// 最高价。
+	pub high_price: Option<f64>,
+	/// 最低价。
+	pub low_price: Option<f64>,
+	/// 收盘价。
+	pub close_price: Option<f64>,
+	/// 成交量。
+	pub volume: Option<f64>,
+	/// 成交额。
+	pub turnover: Option<f64>,
+	/// 持仓量。
+	pub open_interest: Option<f64>,
+}
+
+/// 期货分时行情请求参数。
+///
+/// 对应 GET /api/futures/prices/intraday。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-prices/#prices-intraday)。
+#[derive(Debug, Serialize)]
+pub struct FuturesPricesIntradayRequest {
+	/// 期货合约或商品指数完整同花顺代码。
+	pub thscode: String,
+	/// 行情阶段，例如 pre_market、intraday 或 post_market。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub session: Option<String>,
+	/// 交易日期；端外仅支持 0，历史日期格式为 yyyyMMdd。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub trade_date: Option<String>,
+}
+
+/// 期货分时行情响应。
+///
+/// 对应 GET /api/futures/prices/intraday。
+#[derive(Debug, Deserialize)]
+pub struct FuturesPricesIntradayResponse {
+	/// 数据时间，Unix 毫秒时间戳。
+	pub timestamp: i64,
+	/// 期货合约或商品指数完整同花顺代码。
+	pub thscode: String,
+	/// 交易日期，格式为 yyyy-MM-dd。
+	pub date: String,
+	/// 行情阶段。
+	pub session: String,
+	/// 分时数据点。
+	#[serde(default)]
+	pub item: Vec<FuturesPricesIntradayItem>,
+}
+
+/// 期货分时行情中的一个数据点。
+#[derive(Debug, Deserialize)]
+pub struct FuturesPricesIntradayItem {
+	/// 分时点时间，Unix 毫秒时间戳。
+	pub timestamp: Option<i64>,
+	/// 分时价格。
+	pub price: Option<f64>,
+	/// 分时成交量。
+	pub volume: Option<f64>,
+	/// 分时成交额。
+	pub turnover: Option<f64>,
+}
+
+/// 期货交易日程请求参数。
+///
+/// 对应 GET /api/futures/calendar/trading-schedule。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-calendar/)。
+#[derive(Debug, Serialize)]
+pub struct FuturesCalendarTradingScheduleRequest {
+	/// 期货合约完整同花顺代码。
+	pub thscode: String,
+	/// 查询开始日期，格式为 yyyy-MM-dd。
+	pub start_date: String,
+	/// 查询结束日期，格式为 yyyy-MM-dd，且不早于 start_date。
+	pub end_date: String,
+}
+
+/// 期货交易日程响应。
+///
+/// 对应 GET /api/futures/calendar/trading-schedule。
+#[derive(Debug, Deserialize)]
+pub struct FuturesCalendarTradingScheduleResponse {
+	/// 数据时间，Unix 毫秒时间戳。
+	pub timestamp: i64,
+	/// 查询的期货合约完整同花顺代码。
+	pub thscode: String,
+	/// 交易日程时区。
+	pub timezone: String,
+	/// 查询区间内的 ISO 交易日期。
+	#[serde(default)]
+	pub trade_dates: Vec<String>,
+	/// 常规交易日程。
+	#[serde(default)]
+	pub regular_schedules: Vec<FuturesCalendarTradingScheduleRegular>,
+	/// 特殊交易日程。
+	#[serde(default)]
+	pub special_schedules: Vec<FuturesCalendarTradingScheduleSpecial>,
+	/// 夏令时区间。
+	#[serde(default)]
+	pub daylight_saving_periods: Vec<FuturesCalendarTradingScheduleDaylightSaving>,
+}
+
+/// 期货交易日程中的常规日程。
+#[derive(Debug, Deserialize)]
+pub struct FuturesCalendarTradingScheduleRegular {
+	/// 日程生效开始日期。
+	pub start_date: Option<String>,
+	/// 日程生效结束日期。
+	pub end_date: Option<String>,
+	/// 常规交易时段。
+	#[serde(default)]
+	pub times: Vec<FuturesCalendarTradingScheduleRegularTime>,
+}
+
+/// 期货常规交易日程中的交易时段。
+#[derive(Debug, Deserialize)]
+pub struct FuturesCalendarTradingScheduleRegularTime {
+	/// 时段开始时间，保留来源字符串格式。
+	pub start_time: Option<String>,
+	/// 时段结束时间，保留来源字符串格式。
+	pub end_time: Option<String>,
+	/// 时段偏移原值。
+	pub offset: Option<i64>,
+	/// 交易日跨日类型原值。
+	pub trans_day_type: Option<String>,
+	/// 时段类型原值。
+	#[serde(rename = "type")]
+	pub session_type: Option<String>,
+}
+
+/// 期货交易日程中的特殊日期安排。
+#[derive(Debug, Deserialize)]
+pub struct FuturesCalendarTradingScheduleSpecial {
+	/// 特殊日程日期。
+	pub date: Option<String>,
+	/// 特殊日期对应的交易时段。
+	#[serde(default)]
+	pub times: Vec<FuturesCalendarTradingScheduleSpecialTime>,
+}
+
+/// 期货特殊交易日程中的交易时段。
+#[derive(Debug, Deserialize)]
+pub struct FuturesCalendarTradingScheduleSpecialTime {
+	/// 时段开始时间，Unix 毫秒时间戳。
+	pub start_time: Option<i64>,
+	/// 时段结束时间，Unix 毫秒时间戳。
+	pub end_time: Option<i64>,
+	/// 时段类型原值。
+	#[serde(rename = "type")]
+	pub session_type: Option<String>,
+}
+
+/// 期货交易日程中的夏令时区间。
+#[derive(Debug, Deserialize)]
+pub struct FuturesCalendarTradingScheduleDaylightSaving {
+	/// 夏令时区间开始原值。
+	pub start: Option<String>,
+	/// 夏令时区间结束原值。
+	pub end: Option<String>,
+	/// 夏令时偏移原值。
+	pub offset: Option<String>,
+}
+
+/// 期货交易时间轴请求参数。
+///
+/// 对应 GET /api/futures/calendar/session-timeline。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-session-timeline/)。
+#[derive(Debug, Serialize)]
+pub struct FuturesCalendarSessionTimelineRequest {
+	/// 期货合约完整同花顺代码。
+	pub thscode: String,
+}
+
+/// 期货最近交易日时间轴响应。
+///
+/// 对应 GET /api/futures/calendar/session-timeline。
+#[derive(Debug, Deserialize)]
+pub struct FuturesCalendarSessionTimelineResponse {
+	/// 数据时间，Unix 毫秒时间戳。
+	pub timestamp: i64,
+	/// 期货合约完整同花顺代码。
+	pub thscode: String,
+	/// 最近交易日期，格式为 yyyy-MM-dd。
+	pub trade_date: String,
+	/// 时间轴时区。
+	pub timezone: String,
+	/// 按交易阶段组织的时间范围。
+	#[serde(default)]
+	pub trade_stages: Vec<FuturesCalendarSessionTimelineTradeStage>,
+	/// 按交易所阶段组织的时间范围。
+	#[serde(default)]
+	pub exchange_sessions: Vec<FuturesCalendarSessionTimelineExchangeSession>,
+}
+
+/// 期货时间轴中的交易阶段。
+#[derive(Debug, Deserialize)]
+pub struct FuturesCalendarSessionTimelineTradeStage {
+	/// 交易阶段标识。
+	pub trade_period: Option<String>,
+	/// 该交易阶段覆盖的时间范围。
+	#[serde(default)]
+	pub trade_ranges: Vec<FuturesCalendarSessionTimelineRange>,
+}
+
+/// 期货时间轴中的交易所阶段。
+#[derive(Debug, Deserialize)]
+pub struct FuturesCalendarSessionTimelineExchangeSession {
+	/// 交易所阶段标识。
+	pub trade_phase: Option<String>,
+	/// 该交易所阶段覆盖的时间范围。
+	#[serde(default)]
+	pub phase_range: Vec<FuturesCalendarSessionTimelineRange>,
+}
+
+/// 期货时间轴中的一个时间范围。
+#[derive(Debug, Deserialize)]
+pub struct FuturesCalendarSessionTimelineRange {
+	/// 范围开始时间，Unix 毫秒时间戳。
+	pub begin_time: Option<i64>,
+	/// 范围结束时间，Unix 毫秒时间戳。
+	pub end_time: Option<i64>,
+}
+
+/// 期货主连最新基差响应。
+///
+/// 对应 GET /api/futures/basis/main-continuous-latest。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-basis/#basis-main-continuous-latest)。
+#[derive(Debug, Deserialize)]
+pub struct FuturesBasisMainContinuousLatestResponse {
+	/// 数据时间，Unix 毫秒时间戳。
+	pub timestamp: i64,
+	/// 主连最新基差列表。
+	#[serde(default)]
+	pub item: Vec<FuturesBasisMainContinuousLatestItem>,
+}
+
+/// 单条期货主连最新基差。
+#[derive(Debug, Deserialize)]
+pub struct FuturesBasisMainContinuousLatestItem {
+	/// 主连完整同花顺代码。
+	pub thscode: Option<String>,
+	/// 主连纯代码。
+	pub ticker: Option<String>,
+	/// 主连名称。
+	pub name: Option<String>,
+	/// 品种名称。
+	pub variety_name: Option<String>,
+	/// 参考来源。
+	pub reference_site: Option<String>,
+	/// 数据更新时间原始字符串。
+	pub updated_at: Option<String>,
+	/// 现货发布日期原始字符串。
+	pub spot_publish_date: Option<String>,
+	/// 现货指标 ID。
+	pub spot_indicator_id: Option<String>,
+	/// 默认口径原值。
+	pub default_value: Option<String>,
+	/// 现货价格。
+	pub spot_price: Option<f64>,
+	/// 折算现货价格。
+	pub converted_spot_price: Option<f64>,
+	/// 收盘价。
+	pub close_price: Option<f64>,
+	/// 结算价。
+	pub settle_price: Option<f64>,
+	/// 收盘基差。
+	pub close_basis: Option<f64>,
+	/// 结算基差。
+	pub settle_basis: Option<f64>,
+	/// 收盘基差比例。
+	pub close_basis_rate: Option<f64>,
+	/// 结算基差比例。
+	pub settle_basis_rate: Option<f64>,
+	/// 平均收盘基差。
+	pub average_close_basis: Option<f64>,
+	/// 平均结算基差。
+	pub average_settle_basis: Option<f64>,
+}
+
+/// 期货历史基差请求参数。
+///
+/// 对应 GET /api/futures/basis/historical。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-basis/#basis-historical)。
+#[derive(Debug, Serialize)]
+pub struct FuturesBasisHistoricalRequest {
+	/// 期货合约完整同花顺代码。
+	pub thscode: String,
+	/// 可选现货指标 ID，省略时使用上游默认口径。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub spot_indicator_id: Option<String>,
+}
+
+/// 期货历史基差响应。
+///
+/// 对应 GET /api/futures/basis/historical。
+#[derive(Debug, Deserialize)]
+pub struct FuturesBasisHistoricalResponse {
+	/// 数据时间，Unix 毫秒时间戳。
+	pub timestamp: i64,
+	/// 历史基差记录。
+	#[serde(default)]
+	pub item: Vec<FuturesBasisHistoricalItem>,
+}
+
+/// 期货历史基差中的单日记录。
+#[derive(Debug, Deserialize)]
+pub struct FuturesBasisHistoricalItem {
+	/// 记录日期。
+	pub date: Option<String>,
+	/// 现货价格。
+	pub spot_price: Option<f64>,
+	/// 折算现货价格。
+	pub converted_spot_price: Option<f64>,
+	/// 收盘价。
+	pub close_price: Option<f64>,
+	/// 结算价。
+	pub settle_price: Option<f64>,
+	/// 收盘基差。
+	pub close_basis: Option<f64>,
+	/// 结算基差。
+	pub settle_basis: Option<f64>,
+	/// 收盘基差比例。
+	pub close_basis_rate: Option<f64>,
+	/// 结算基差比例。
+	pub settle_basis_rate: Option<f64>,
+}
+
+/// 期货历史仓单请求参数。
+///
+/// 对应 GET /api/futures/warehouse-receipts/historical。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-warehouse-receipts/)。
+#[derive(Debug, Serialize)]
+pub struct FuturesWarehouseReceiptsHistoricalRequest {
+	/// 期货合约完整同花顺代码。
+	pub thscode: String,
+	/// 查询开始日期，格式为 yyyy-MM-dd。
+	pub start_date: String,
+	/// 查询结束日期，格式为 yyyy-MM-dd，且不早于 start_date。
+	pub end_date: String,
+}
+
+/// 期货历史仓单响应。
+///
+/// 对应 GET /api/futures/warehouse-receipts/historical。
+#[derive(Debug, Deserialize)]
+pub struct FuturesWarehouseReceiptsHistoricalResponse {
+	/// 数据时间，Unix 毫秒时间戳。
+	pub timestamp: i64,
+	/// 历史仓单记录。
+	#[serde(default)]
+	pub item: Vec<FuturesWarehouseReceiptsHistoricalItem>,
+}
+
+/// 期货历史仓单中的单条记录。
+#[derive(Debug, Deserialize)]
+pub struct FuturesWarehouseReceiptsHistoricalItem {
+	/// 仓单日期，格式为 yyyy-MM-dd。
+	pub date: Option<String>,
+	/// 仓单数量。
+	pub amount: Option<f64>,
+	/// 仓单数量变化。
+	pub amount_change: Option<f64>,
+	/// 折合手数。
+	pub equivalent_lots: Option<f64>,
+}
+
+/// 期货品种日持仓请求参数。
+///
+/// 对应 GET /api/futures/positions/variety-daily。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-positions/#positions-variety-daily)。
+#[derive(Debug, Serialize)]
+pub struct FuturesPositionsVarietyDailyRequest {
+	/// 交易日期，格式为 yyyy-MM-dd。
+	pub date: String,
+}
+
+/// 期货品种日持仓响应。
+///
+/// 对应 GET /api/futures/positions/variety-daily。
+#[derive(Debug, Deserialize)]
+pub struct FuturesPositionsVarietyDailyResponse {
+	/// 数据时间，Unix 毫秒时间戳。
+	pub timestamp: i64,
+	/// 品种日持仓记录。
+	#[serde(default)]
+	pub item: Vec<FuturesPositionsVarietyDailyItem>,
+}
+
+/// 单条期货品种日持仓记录。
+#[derive(Debug, Deserialize)]
+pub struct FuturesPositionsVarietyDailyItem {
+	/// 交易日期。
+	pub date: Option<String>,
+	/// 品种代码。
+	pub variety_code: Option<String>,
+	/// 品种名称。
+	pub variety_name: Option<String>,
+	/// 成交量。
+	pub volume: Option<f64>,
+	/// 成交量变化。
+	pub volume_change: Option<f64>,
+	/// 多头持仓。
+	pub long_position: Option<f64>,
+	/// 多头持仓变化。
+	pub long_position_change: Option<f64>,
+	/// 空头持仓。
+	pub short_position: Option<f64>,
+	/// 空头持仓变化。
+	pub short_position_change: Option<f64>,
+	/// 净持仓。
+	pub net_position: Option<f64>,
+	/// 净持仓变化。
+	pub net_position_change: Option<f64>,
+	/// 20 日均价。
+	pub twenty_day_avg_price: Option<f64>,
+	/// 主力合约收盘价。
+	pub main_close_price: Option<f64>,
+	/// 指数收盘价。
+	pub index_close_price: Option<f64>,
+	/// 主力合约结算价。
+	pub main_settle_price: Option<f64>,
+	/// 风险变化值。
+	pub change_risk: Option<f64>,
+	/// 主力合约涨跌幅原值。
+	pub main_change_ratio: Option<f64>,
+	/// 最大资金原值。
+	pub max_funds: Option<f64>,
+	/// 资金流原值。
+	pub capital_flow: Option<f64>,
+}
+
+/// 期货公司品种日持仓请求参数。
+///
+/// 对应 GET /api/futures/positions/company-variety-daily。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-positions/#positions-company-variety-daily)。
+#[derive(Debug, Serialize)]
+pub struct FuturesPositionsCompanyVarietyDailyRequest {
+	/// 交易日期，格式为 yyyy-MM-dd。
+	pub date: String,
+	/// 逗号分隔的 1 至 5 个大写期货品种代码。
+	pub varieties: String,
+}
+
+/// 期货公司品种日持仓响应。
+///
+/// 对应 GET /api/futures/positions/company-variety-daily。
+#[derive(Debug, Deserialize)]
+pub struct FuturesPositionsCompanyVarietyDailyResponse {
+	/// 数据时间，Unix 毫秒时间戳。
+	pub timestamp: i64,
+	/// 期货公司品种持仓记录。
+	#[serde(default)]
+	pub item: Vec<FuturesPositionsCompanyVarietyDailyItem>,
+}
+
+/// 单条期货公司品种日持仓记录。
+#[derive(Debug, Deserialize)]
+pub struct FuturesPositionsCompanyVarietyDailyItem {
+	/// 交易日期。
+	pub date: Option<String>,
+	/// 品种代码。
+	pub variety_code: Option<String>,
+	/// 公司名称。
+	pub company_name: Option<String>,
+	/// 成交量。
+	pub volume: Option<f64>,
+	/// 成交量变化。
+	pub volume_change: Option<f64>,
+	/// 多头持仓。
+	pub long_position: Option<f64>,
+	/// 多头持仓变化。
+	pub long_position_change: Option<f64>,
+	/// 空头持仓。
+	pub short_position: Option<f64>,
+	/// 空头持仓变化。
+	pub short_position_change: Option<f64>,
+	/// 净持仓。
+	pub net_position: Option<f64>,
+	/// 净持仓变化。
+	pub net_position_change: Option<f64>,
+	/// 价差合约代码文本。
+	pub price_spread_contract: Option<String>,
+	/// 日收益。
+	pub day_profit: Option<f64>,
+	/// 年收益。
+	pub year_profit: Option<f64>,
+	/// 周胜率原值。
+	pub week_win_rate: Option<f64>,
+	/// 当日情绪值。
+	pub day_mood: Option<f64>,
+	/// 近 3 日情绪值。
+	pub three_day_mood: Option<f64>,
+	/// 近 5 日情绪值。
+	pub five_day_mood: Option<f64>,
+	/// 近 3 日净变化。
+	pub three_day_net_change: Option<f64>,
+	/// 近 5 日净变化。
+	pub five_day_net_change: Option<f64>,
+	/// 最大资金原值。
+	pub max_funds: Option<f64>,
+	/// 年度盈利天数。
+	pub year_profit_days: Option<i64>,
+}
+
+/// 期货公司合约日持仓请求参数。
+///
+/// 对应 GET /api/futures/positions/contract-daily。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-positions/#positions-contract-daily)。
+#[derive(Debug, Serialize)]
+pub struct FuturesPositionsContractDailyRequest {
+	/// 期货合约完整同花顺代码。
+	pub thscode: String,
+	/// 与合约对应的大写品种代码。
+	pub variety: String,
+	/// 交易日期，格式为 yyyy-MM-dd。
+	pub date: String,
+}
+
+/// 期货公司合约日持仓响应。
+///
+/// 对应 GET /api/futures/positions/contract-daily。
+#[derive(Debug, Deserialize)]
+pub struct FuturesPositionsContractDailyResponse {
+	/// 数据时间，Unix 毫秒时间戳。
+	pub timestamp: i64,
+	/// 查询交易日期。
+	pub date: Option<String>,
+	/// 公司合约持仓列表。
+	#[serde(default)]
+	pub position_item: Vec<FuturesPositionsContractDailyPositionItem>,
+	/// 独立的公司持仓均价列表，不按数组位置与 position_item 关联。
+	#[serde(default)]
+	pub average_item: Vec<FuturesPositionsContractDailyAverageItem>,
+}
+
+/// 期货公司合约日持仓记录。
+#[derive(Debug, Deserialize)]
+pub struct FuturesPositionsContractDailyPositionItem {
+	/// 交易日期。
+	pub date: Option<String>,
+	/// 合约完整同花顺代码。
+	pub thscode: Option<String>,
+	/// 合约纯代码。
+	pub ticker: Option<String>,
+	/// 公司名称。
+	pub company_name: Option<String>,
+	/// 成交量。
+	pub volume: Option<f64>,
+	/// 成交量变化。
+	pub volume_change: Option<f64>,
+	/// 多头持仓。
+	pub long_position: Option<f64>,
+	/// 多头持仓变化。
+	pub long_position_change: Option<f64>,
+	/// 空头持仓。
+	pub short_position: Option<f64>,
+	/// 空头持仓变化。
+	pub short_position_change: Option<f64>,
+	/// 净持仓。
+	pub net_position: Option<f64>,
+	/// 净持仓变化。
+	pub net_position_change: Option<f64>,
+}
+
+/// 期货公司合约日持仓均价记录。
+#[derive(Debug, Deserialize)]
+pub struct FuturesPositionsContractDailyAverageItem {
+	/// 均价日期。
+	pub date: Option<String>,
+	/// 公司多头持仓均价。
+	pub company_long_avg: Option<f64>,
+	/// 公司空头持仓均价。
+	pub company_short_avg: Option<f64>,
+}
+
+/// 期货公司合约历史持仓请求参数。
+///
+/// 对应 GET /api/futures/positions/contract-historical。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-positions/#positions-contract-historical)。
+#[derive(Debug, Serialize)]
+pub struct FuturesPositionsContractHistoricalRequest {
+	/// 期货合约完整同花顺代码。
+	pub thscode: String,
+	/// 与合约对应的大写品种代码。
+	pub variety: String,
+	/// 期货公司名称。
+	pub company: String,
+	/// 查询开始日期，须在调用日前一年内，格式为 yyyy-MM-dd。
+	pub start_date: String,
+}
+
+/// 期货公司合约历史持仓响应。
+///
+/// 对应 GET /api/futures/positions/contract-historical。
+#[derive(Debug, Deserialize)]
+pub struct FuturesPositionsContractHistoricalResponse {
+	/// 数据生成时间，Unix 毫秒时间戳。
+	pub timestamp: i64,
+	/// 查询开始日期。
+	pub start_date: String,
+	/// 查询结束日期。
+	pub end_date: String,
+	/// 公司历史合约持仓序列。
+	#[serde(default)]
+	pub position_item: Vec<FuturesPositionsContractHistoricalPositionItem>,
+	/// 独立的历史持仓均价序列，不按数组位置与 position_item 关联。
+	#[serde(default)]
+	pub average_item: Vec<FuturesPositionsContractHistoricalAverageItem>,
+}
+
+/// 期货公司合约历史持仓中的单日记录。
+#[derive(Debug, Deserialize)]
+pub struct FuturesPositionsContractHistoricalPositionItem {
+	/// 交易日期。
+	pub date: Option<String>,
+	/// 合约完整同花顺代码。
+	pub thscode: Option<String>,
+	/// 合约纯代码。
+	pub ticker: Option<String>,
+	/// 公司名称。
+	pub company_name: Option<String>,
+	/// 成交量。
+	pub volume: Option<f64>,
+	/// 成交量变化。
+	pub volume_change: Option<f64>,
+	/// 多头持仓。
+	pub long_position: Option<f64>,
+	/// 多头持仓变化。
+	pub long_position_change: Option<f64>,
+	/// 空头持仓。
+	pub short_position: Option<f64>,
+	/// 空头持仓变化。
+	pub short_position_change: Option<f64>,
+	/// 净持仓。
+	pub net_position: Option<f64>,
+	/// 净持仓变化。
+	pub net_position_change: Option<f64>,
+}
+
+/// 期货公司合约历史持仓均价记录。
+#[derive(Debug, Deserialize)]
+pub struct FuturesPositionsContractHistoricalAverageItem {
+	/// 均价日期。
+	pub date: Option<String>,
+	/// 公司多头持仓均价。
+	pub company_long_avg: Option<f64>,
+	/// 公司空头持仓均价。
+	pub company_short_avg: Option<f64>,
+}
+
+/// 期货公司列表响应。
+///
+/// 对应 GET /api/futures/positions/company-list。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/futures-positions/#positions-company-list)。
+#[derive(Debug, Deserialize)]
+pub struct FuturesPositionsCompanyListResponse {
+	/// 数据时间，Unix 毫秒时间戳。
+	pub timestamp: i64,
+	/// 期货公司列表。
+	#[serde(default)]
+	pub item: Vec<FuturesPositionsCompanyListItem>,
+}
+
+/// 期货公司列表中的一家公司。
+#[derive(Debug, Deserialize)]
+pub struct FuturesPositionsCompanyListItem {
+	/// 期货公司 ID。
+	pub company_id: Option<String>,
+	/// 期货公司名称。
+	pub company_name: Option<String>,
+}
+
+/// 期权品种列表响应。
+///
+/// 对应 GET /api/options/varieties/list。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/options-varieties/)。
+#[derive(Debug, Deserialize)]
+pub struct OptionsVarietiesListResponse {
+	/// 数据时间，Unix 毫秒时间戳。
+	pub timestamp: i64,
+	/// 期权品种列表。
+	#[serde(default)]
+	pub item: Vec<OptionsVarietiesListItem>,
+}
+
+/// 期权品种列表中的品种及交易属性。
+#[derive(Debug, Deserialize)]
+pub struct OptionsVarietiesListItem {
+	/// 品种代码。
+	pub variety_code: Option<String>,
+	/// 品种名称。
+	pub name: Option<String>,
+	/// 交易所代码。
+	pub exchange_code: Option<String>,
+	/// 交易所名称。
+	pub exchange_name: Option<String>,
+	/// 是否包含夜盘。
+	pub has_night_session: Option<bool>,
+	/// 保证金率。
+	pub margin_rate: Option<f64>,
+	/// 品种交易单位数量。
+	pub trade_amount: Option<f64>,
+	/// 价格系数。
+	pub price_coefficient: Option<f64>,
+	/// 价格单位。
+	pub price_unit: Option<String>,
+	/// 交易单位。
+	pub trade_unit: Option<String>,
+	/// 最小变动价位。
+	pub tick_size: Option<f64>,
+	/// 合约乘数。
+	pub contract_multiplier: Option<f64>,
+	/// 交易手续费。
+	pub transaction_fee: Option<f64>,
+	/// 行权手续费。
+	pub exercise_fee: Option<f64>,
+	/// 品种交割方式，例如 physical 或 cash。
+	pub settlement_type: Option<String>,
+	/// 期权品种的交易时段。
+	#[serde(default)]
+	pub trade_sessions: Vec<OptionsVarietiesListTradeSession>,
+}
+
+/// 期权品种资料中的交易时段。
+#[derive(Debug, Deserialize)]
+pub struct OptionsVarietiesListTradeSession {
+	/// 时段开始时间，保留来源字符串格式。
+	pub start_time: Option<String>,
+	/// 时段结束时间，保留来源字符串格式。
+	pub end_time: Option<String>,
+	/// 时段类型。
+	pub session_type: Option<String>,
+}
+
+/// 期权合约目录分页请求参数。
+///
+/// 对应 GET /api/options/contracts/list。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/options-reference/#contracts-list)。
+#[derive(Debug, Serialize)]
+pub struct OptionsContractsListRequest {
+	/// 单页条数，省略时服务端默认 100，范围为 1 至 1000。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub limit: Option<u16>,
+	/// 分页偏移量，省略时服务端默认 0。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub offset: Option<u64>,
+}
+
+/// 期权合约目录分页响应。
+///
+/// 对应 GET /api/options/contracts/list。
+#[derive(Debug, Deserialize)]
+pub struct OptionsContractsListResponse {
+	/// 数据时间，Unix 毫秒时间戳。
+	pub timestamp: i64,
+	/// 合约总数。
+	pub total: i64,
+	/// 当前页期权合约资料。
+	#[serde(default)]
+	pub item: Vec<OptionsContractsListItem>,
+}
+
+/// 期权合约目录中的一份合约资料。
+#[derive(Debug, Deserialize)]
+pub struct OptionsContractsListItem {
+	/// 合约完整同花顺代码。
+	pub thscode: Option<String>,
+	/// 合约纯代码。
+	pub ticker: Option<String>,
+	/// 合约名称。
+	pub name: Option<String>,
+	/// 交易所代码。
+	pub exchange_code: Option<String>,
+	/// 期权品种代码。
+	pub variety_code: Option<String>,
+	/// 合约上市日期。
+	pub list_date: Option<String>,
+	/// 合约上市结束日期。
+	pub end_date: Option<String>,
+	/// 最后交易日。
+	pub last_trade_date: Option<String>,
+	/// 最后交割日。
+	pub last_delivery_date: Option<String>,
+}
+
+/// 期权合约详情请求参数。
+///
+/// 对应 GET /api/options/contracts/detail。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/options-reference/#contracts-detail)。
+#[derive(Debug, Serialize)]
+pub struct OptionsContractsDetailRequest {
+	/// 期权合约完整同花顺代码。
+	pub thscode: String,
+}
+
+/// 期权合约详情响应。
+///
+/// 对应 GET /api/options/contracts/detail。
+#[derive(Debug, Deserialize)]
+pub struct OptionsContractsDetailResponse {
+	/// 数据时间，Unix 毫秒时间戳。
+	pub timestamp: i64,
+	/// 合约完整同花顺代码。
+	pub thscode: Option<String>,
+	/// 合约纯代码。
+	pub ticker: Option<String>,
+	/// 展示代码。
+	pub display_code: Option<String>,
+	/// 合约名称。
+	pub name: Option<String>,
+	/// 期权品种代码。
+	pub variety_code: Option<String>,
+	/// 拼音。
+	pub pinyin: Option<String>,
+	/// 合约上市日期。
+	pub list_date: Option<String>,
+	/// 合约上市结束日期。
+	pub end_date: Option<String>,
+	/// 最后交易日。
+	pub last_trade_date: Option<String>,
+	/// 最后交割日。
+	pub last_delivery_date: Option<String>,
+	/// 保证金率。
+	pub margin_rate: Option<f64>,
+	/// 标的代码，保留上游原值。
+	pub underlying_code: Option<String>,
+	/// 行权价。
+	pub strike_price: Option<f64>,
+	/// 行权方式，例如 bermudan、american 或 european。
+	pub exercise_style: Option<String>,
+	/// 期权方向，例如 call 或 put。
+	pub option_type: Option<String>,
+	/// 合约交易单位数量。
+	pub trade_amount: Option<f64>,
+}
+
+/// 期权日线行情请求参数。
+///
+/// 对应 GET /api/options/prices/daily。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/options-prices/#prices-daily)。
+#[derive(Debug, Serialize)]
+pub struct OptionsPricesDailyRequest {
+	/// 期权合约完整同花顺代码。
+	pub thscode: String,
+	/// 查询窗口起始 Unix 毫秒时间戳，须与 end 同时提供。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub start: Option<i64>,
+	/// 查询窗口结束 Unix 毫秒时间戳，须与 start 同时提供且不早于 start。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub end: Option<i64>,
+	/// K 线周期；端外仅支持 day_1。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub time_period: Option<String>,
+}
+
+/// 期权日线行情响应。
+///
+/// 对应 GET /api/options/prices/daily。
+#[derive(Debug, Deserialize)]
+pub struct OptionsPricesDailyResponse {
+	/// 数据时间，Unix 毫秒时间戳。
+	pub timestamp: i64,
+	/// 期权合约完整同花顺代码。
+	pub thscode: String,
+	/// 实际返回的 K 线周期。
+	pub interval: String,
+	/// 期权 K 线记录。
+	#[serde(default)]
+	pub item: Vec<OptionsPricesDailyItem>,
+}
+
+/// 期权日线行情中的一根 K 线。
+#[derive(Debug, Deserialize)]
+pub struct OptionsPricesDailyItem {
+	/// K 线时间，Unix 毫秒时间戳。
+	pub timestamp: Option<i64>,
+	/// 开盘价。
+	pub open_price: Option<f64>,
+	/// 最高价。
+	pub high_price: Option<f64>,
+	/// 最低价。
+	pub low_price: Option<f64>,
+	/// 收盘价。
+	pub close_price: Option<f64>,
+	/// 成交量。
+	pub volume: Option<f64>,
+	/// 成交额。
+	pub turnover: Option<f64>,
+}
+
+/// 期权分时行情请求参数。
+///
+/// 对应 GET /api/options/prices/intraday。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/options-prices/#prices-intraday)。
+#[derive(Debug, Serialize)]
+pub struct OptionsPricesIntradayRequest {
+	/// 期权合约完整同花顺代码。
+	pub thscode: String,
+	/// 行情阶段，例如 pre_market、intraday 或 post_market。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub session: Option<String>,
+	/// 交易日期；端外仅支持 0，历史日期格式为 yyyyMMdd。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub trade_date: Option<String>,
+}
+
+/// 期权分时行情响应。
+///
+/// 对应 GET /api/options/prices/intraday。
+#[derive(Debug, Deserialize)]
+pub struct OptionsPricesIntradayResponse {
+	/// 数据时间，Unix 毫秒时间戳。
+	pub timestamp: i64,
+	/// 期权合约完整同花顺代码。
+	pub thscode: String,
+	/// 交易日期，格式为 yyyy-MM-dd。
+	pub date: String,
+	/// 行情阶段。
+	pub session: String,
+	/// 分时数据点。
+	#[serde(default)]
+	pub item: Vec<OptionsPricesIntradayItem>,
+}
+
+/// 期权分时行情中的一个数据点。
+#[derive(Debug, Deserialize)]
+pub struct OptionsPricesIntradayItem {
+	/// 分时点时间，Unix 毫秒时间戳。
+	pub timestamp: Option<i64>,
+	/// 分时价格。
+	pub price: Option<f64>,
+	/// 分时成交量。
+	pub volume: Option<f64>,
+	/// 分时成交额。
+	pub turnover: Option<f64>,
+}
+
+/// 期权交易时间轴请求参数。
+///
+/// 对应 GET /api/options/calendar/session-timeline。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/options-session-timeline/)。
+#[derive(Debug, Serialize)]
+pub struct OptionsCalendarSessionTimelineRequest {
+	/// 期权合约完整同花顺代码。
+	pub thscode: String,
+}
+
+/// 期权最近交易日时间轴响应。
+///
+/// 对应 GET /api/options/calendar/session-timeline。
+#[derive(Debug, Deserialize)]
+pub struct OptionsCalendarSessionTimelineResponse {
+	/// 数据时间，Unix 毫秒时间戳。
+	pub timestamp: i64,
+	/// 期权合约完整同花顺代码。
+	pub thscode: String,
+	/// 最近交易日期，格式为 yyyy-MM-dd。
+	pub trade_date: String,
+	/// 时间轴时区。
+	pub timezone: String,
+	/// 按交易阶段组织的时间范围。
+	#[serde(default)]
+	pub trade_stages: Vec<OptionsCalendarSessionTimelineTradeStage>,
+	/// 按交易所阶段组织的时间范围。
+	#[serde(default)]
+	pub exchange_sessions: Vec<OptionsCalendarSessionTimelineExchangeSession>,
+}
+
+/// 期权时间轴中的交易阶段。
+#[derive(Debug, Deserialize)]
+pub struct OptionsCalendarSessionTimelineTradeStage {
+	/// 交易阶段标识。
+	pub trade_period: Option<String>,
+	/// 该交易阶段覆盖的时间范围。
+	#[serde(default)]
+	pub trade_ranges: Vec<OptionsCalendarSessionTimelineRange>,
+}
+
+/// 期权时间轴中的交易所阶段。
+#[derive(Debug, Deserialize)]
+pub struct OptionsCalendarSessionTimelineExchangeSession {
+	/// 交易所阶段标识。
+	pub trade_phase: Option<String>,
+	/// 该交易所阶段覆盖的时间范围。
+	#[serde(default)]
+	pub phase_range: Vec<OptionsCalendarSessionTimelineRange>,
+}
+
+/// 期权时间轴中的一个时间范围。
+#[derive(Debug, Deserialize)]
+pub struct OptionsCalendarSessionTimelineRange {
+	/// 范围开始时间，Unix 毫秒时间戳。
+	pub begin_time: Option<i64>,
+	/// 范围结束时间，Unix 毫秒时间戳。
+	pub end_time: Option<i64>,
+}
+
+/// 日期范围异动解读请求参数。
+///
+/// 对应 GET /api/news/anomaly/analysis。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/news-anomaly-analysis/)。
+#[derive(Debug, Serialize)]
+pub struct NewsAnomalyAnalysisRequest {
+	/// 查询开始日期，格式为 yyyy-MM-dd。
+	pub begin_date: String,
+	/// 查询结束日期，格式为 yyyy-MM-dd。
+	pub end_date: String,
+	/// 可选的同花顺标的编码；省略时查询全量结果。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub thscode: Option<String>,
+}
+
+/// 日期范围异动解读响应。
+///
+/// 对应 GET /api/news/anomaly/analysis。
+#[derive(Debug, Deserialize)]
+pub struct NewsAnomalyAnalysisResponse {
+	/// 异动解读列表。
+	#[serde(default)]
+	pub items: Vec<NewsAnomalyAnalysisItem>,
+	/// 标记数据是否被截断。
+	pub was_truncated: bool,
+}
+
+/// 单条日期范围异动解读。
+#[derive(Debug, Deserialize)]
+pub struct NewsAnomalyAnalysisItem {
+	/// 异动解读 ID。
+	pub analysis_id: String,
+	/// 内容所属域。
+	pub domain: Option<String>,
+	/// 异动解读内容。
+	pub analysis_content: Option<String>,
+	/// 关键词列表。
+	pub key_word_list: Option<Vec<String>>,
+	/// 异动类型。
+	pub anomaly_type: Option<String>,
+	/// 标签编码。
+	pub tag_code: Option<String>,
+	/// 标签名称。
+	pub tag_name: Option<String>,
+	/// 相关内容结果页地址。
+	pub link_url: String,
+	/// 异动解读发生时间，保留来源整数。
+	pub create_time: Option<i64>,
+	/// 最后一次异动时间，保留来源整数。
+	pub last_anomaly_time: Option<i64>,
+	/// 首次解读时间，保留来源整数。
+	pub first_publish_time: Option<i64>,
+	/// 标签编码变更时间，保留来源整数。
+	pub tag_code_update_time: Option<i64>,
+}
+
+/// 资讯详情请求参数。
+///
+/// 对应 GET /api/news/article/detail。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/news-article-detail/)。
+#[derive(Debug, Serialize)]
+pub struct NewsArticleDetailRequest {
+	/// 客户端类型，例如 WEB、WEB_ENCRYPTED、PC 或 PC_LIST。
+	pub client_type: String,
+	/// 密文资讯标识。
+	pub encoded_seq: String,
+}
+
+/// 资讯详情响应。
+///
+/// 对应 GET /api/news/article/detail。
+#[derive(Debug, Deserialize)]
+pub struct NewsArticleDetailResponse {
+	/// 请求中的密文资讯序列号。
+	pub encoded_seq: String,
+	/// 资讯标题。
+	pub title: String,
+	/// 作者。
+	pub author: Option<String>,
+	/// 资讯摘要。
+	pub summary: Option<String>,
+	/// HTML 格式的资讯正文。
+	pub content: String,
+	/// 来源名称。
+	pub source: Option<String>,
+	/// 发布时间，Unix 毫秒时间戳。
+	pub publish_time_ms: i64,
+	/// 是否为快讯。
+	pub is_kuaixun: Option<bool>,
+}
+
+/// 快讯列表请求参数。
+///
+/// 对应 GET /api/news/flash/list。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/news-flash/#快讯列表)。
+#[derive(Debug, Serialize)]
+pub struct NewsFlashListRequest {
+	/// 快讯栏目 ID。
+	pub tag_id: i64,
+	/// 不透明分页序号，首屏传字符串 0。
+	pub seq: String,
+}
+
+/// 快讯列表响应。
+///
+/// 对应 GET /api/news/flash/list。
+#[derive(Debug, Deserialize)]
+pub struct NewsFlashListResponse {
+	/// 快讯记录列表。
+	#[serde(default)]
+	pub items: Vec<NewsFlashListItem>,
+}
+
+/// 快讯列表中的单条记录。
+#[derive(Debug, Deserialize)]
+pub struct NewsFlashListItem {
+	/// 不透明内容 ID，以十进制字符串保留。
+	pub id: String,
+	/// 不透明分页序号，以十进制字符串保留。
+	pub seq: String,
+	/// 快讯标题。
+	pub title: String,
+	/// 密文文章详情跳转地址。
+	pub encoded_url: String,
+	/// 快讯摘要。
+	pub summary: Option<String>,
+	/// 快讯栏目标签。
+	#[serde(default)]
+	pub tags: Vec<NewsFlashListTag>,
+	/// 快讯类型。
+	#[serde(rename = "type")]
+	pub flash_type: i64,
+	/// 创建时间，Unix 毫秒时间戳。
+	pub create_time_ms: i64,
+	/// 更新时间，Unix 毫秒时间戳。
+	pub update_time_ms: i64,
+	/// 封面地址。
+	pub pic_url: Option<String>,
+}
+
+/// 快讯列表记录中的栏目标签。
+#[derive(Debug, Deserialize)]
+pub struct NewsFlashListTag {
+	/// 栏目标签 ID。
+	pub id: i64,
+	/// 栏目名称。
+	pub name: String,
+}
+
+/// 快讯刷新请求参数。
+///
+/// 对应 GET /api/news/flash/refresh。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/news-flash/#快讯刷新)。
+#[derive(Debug, Serialize)]
+pub struct NewsFlashRefreshRequest {
+	/// 快讯栏目 ID。
+	pub tag_id: i64,
+	/// 调用方已知的不透明分页序号。
+	pub seq: String,
+	/// 已知快讯创建时间，Unix 毫秒值且须能整除 1000。
+	pub create_time_ms: i64,
+}
+
+/// 快讯刷新响应。
+///
+/// 对应 GET /api/news/flash/refresh。
+#[derive(Debug, Deserialize)]
+pub struct NewsFlashRefreshResponse {
+	/// 刷新得到的快讯记录列表。
+	#[serde(default)]
+	pub items: Vec<NewsFlashRefreshItem>,
+}
+
+/// 快讯刷新结果中的单条记录。
+#[derive(Debug, Deserialize)]
+pub struct NewsFlashRefreshItem {
+	/// 不透明内容 ID，以十进制字符串保留。
+	pub id: String,
+	/// 不透明分页序号，以十进制字符串保留。
+	pub seq: String,
+	/// 快讯标题。
+	pub title: String,
+	/// 密文文章详情跳转地址。
+	pub encoded_url: String,
+	/// 快讯摘要。
+	pub summary: Option<String>,
+	/// 快讯栏目标签。
+	#[serde(default)]
+	pub tags: Vec<NewsFlashRefreshTag>,
+	/// 快讯类型。
+	#[serde(rename = "type")]
+	pub flash_type: i64,
+	/// 创建时间，Unix 毫秒时间戳。
+	pub create_time_ms: i64,
+	/// 更新时间，Unix 毫秒时间戳。
+	pub update_time_ms: i64,
+	/// 封面地址。
+	pub pic_url: Option<String>,
+}
+
+/// 快讯刷新结果中的栏目标签。
+#[derive(Debug, Deserialize)]
+pub struct NewsFlashRefreshTag {
+	/// 栏目标签 ID。
+	pub id: i64,
+	/// 栏目名称。
+	pub name: String,
+}
+
+/// 公告详情请求参数。
+///
+/// 对应 GET /api/news/notice/detail。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/news-notice-detail/)。
+#[derive(Debug, Serialize)]
+pub struct NewsNoticeDetailRequest {
+	/// 不透明公告序号。
+	pub seq: String,
+}
+
+/// 公告详情与解读响应。
+///
+/// 对应 GET /api/news/notice/detail。
+#[derive(Debug, Deserialize)]
+pub struct NewsNoticeDetailResponse {
+	/// 公告序号。
+	pub seq: String,
+	/// 公告 GUID。
+	pub guid: Option<String>,
+	/// 公告标题。
+	pub title: String,
+	/// 财报类公告的报告期。
+	pub report_period: Option<String>,
+	/// 公告结构化解读。
+	pub summary: Option<NewsNoticeDetailSummary>,
+	/// 月度公告结构化解读。
+	pub monthly_report_interpretation: Option<NewsNoticeDetailMonthlyInterpretation>,
+}
+
+/// 公告结构化解读。
+#[derive(Debug, Deserialize)]
+pub struct NewsNoticeDetailSummary {
+	/// 公告类型。
+	pub notice_type: String,
+	/// 公告解读项。
+	#[serde(default)]
+	pub items: Vec<NewsNoticeDetailSummaryItem>,
+}
+
+/// 公告结构化解读中的一项。
+#[derive(Debug, Deserialize)]
+pub struct NewsNoticeDetailSummaryItem {
+	/// 解读项标题。
+	pub title: String,
+	/// 解读项内容。
+	pub content: String,
+}
+
+/// 月度公告解读。
+#[derive(Debug, Deserialize)]
+pub struct NewsNoticeDetailMonthlyInterpretation {
+	/// 公告类型。
+	pub notice_type: String,
+	/// 是否包含解读发现。
+	pub has_findings: bool,
+	/// 月度解读发现列表。
+	#[serde(default)]
+	pub findings: Vec<NewsNoticeDetailFinding>,
+	/// 月度解读摘要 HTML。
+	pub summary_html: String,
+}
+
+/// 月度公告解读中的一项发现。
+#[derive(Debug, Deserialize)]
+pub struct NewsNoticeDetailFinding {
+	/// 发现标题。
+	pub title: String,
+	/// 发现内容块。
+	#[serde(default)]
+	pub blocks: Vec<NewsNoticeDetailBlock>,
+}
+
+/// 月度公告解读发现中的内容块。
+#[derive(Debug, Deserialize)]
+pub struct NewsNoticeDetailBlock {
+	/// 内容块小标题。
+	pub sub_title: String,
+	/// 内容块 HTML 正文。
+	pub content_html: String,
+}
+
+/// 个股分时新闻请求参数。
+///
+/// 对应 GET /api/news/stock/timeline-list。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/news-stock-timeline/)。
+#[derive(Debug, Serialize)]
+pub struct NewsStockTimelineListRequest {
+	/// 完整同花顺标的代码。
+	pub thscode: String,
+	/// 分页偏移量，首屏传 first，后续原样回传接口返回值。
+	pub offset: String,
+	/// 每页条数，范围为 1 至 100。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub size: Option<u16>,
+}
+
+/// 个股分时新闻响应。
+///
+/// 对应 GET /api/news/stock/timeline-list。
+#[derive(Debug, Deserialize)]
+pub struct NewsStockTimelineListResponse {
+	/// 个股新闻记录。
+	#[serde(default)]
+	pub items: Vec<NewsStockTimelineListItem>,
+	/// 是否还有下一页。
+	pub has_more: bool,
+	/// 下一页分页偏移量。
+	pub offset: String,
+}
+
+/// 个股分时新闻中的单条记录。
+#[derive(Debug, Deserialize)]
+pub struct NewsStockTimelineListItem {
+	/// 内容 ID。
+	pub id: String,
+	/// 内容类型。
+	#[serde(rename = "type")]
+	pub content_type: Option<i64>,
+	/// 新闻标题。
+	pub title: String,
+	/// 作者。
+	pub author: Option<String>,
+	/// 新闻来源。
+	pub source: Option<String>,
+	/// 新闻摘要。
+	pub summary: Option<String>,
+	/// 发布时间，Unix 毫秒时间戳。
+	pub publish_time_ms: Option<i64>,
+	/// 新闻跳转地址。
+	pub jump_url: String,
+	/// 新闻图片地址。
+	pub pic_url: Option<String>,
+}
+
+/// 热门深度专题列表请求参数。
+///
+/// 对应 GET /api/news/topic/hot-list。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/news-topics/)。
+#[derive(Debug, Serialize)]
+pub struct NewsTopicHotListRequest {
+	/// 热门专题栏目 ID。
+	pub tab_id: i64,
+	/// 分页游标，后续请求原样回传。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub cursor: Option<String>,
+	/// 每页条数，服务端默认 10，范围为 1 至 10。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub limit: Option<u8>,
+	/// 是否只查询重要内容。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub important_only: Option<bool>,
+}
+
+/// 热门深度专题列表响应。
+///
+/// 对应 GET /api/news/topic/hot-list。
+#[derive(Debug, Deserialize)]
+pub struct NewsTopicHotListResponse {
+	/// 热门专题内容列表。
+	#[serde(default)]
+	pub items: Vec<NewsTopicHotListItem>,
+	/// 下一页游标。
+	pub next_cursor: Option<String>,
+	/// 是否还有下一页。
+	pub has_more: bool,
+}
+
+/// 热门深度专题中的单条内容。
+#[derive(Debug, Deserialize)]
+pub struct NewsTopicHotListItem {
+	/// 不透明内容 ID，以十进制字符串保留。
+	pub id: String,
+	/// 专题标题。
+	pub title: String,
+	/// 封面地址。
+	pub cover: Option<String>,
+	/// 专题最终跳转地址。
+	pub url: String,
+	/// 专题内容类型。
+	#[serde(rename = "type")]
+	pub content_type: Option<String>,
+	/// SEO 标识。
+	pub seo_key: Option<String>,
+	/// 传播链路字段。
+	pub propagation_chain: Option<String>,
+	/// 重要内容标识。
+	pub important_flag: Option<i64>,
+	/// 置顶标识。
+	pub pinned_flag: Option<i64>,
+	/// 置顶标签。
+	pub pin_label: Option<String>,
+	/// 来源创建时间。
+	pub source_created_at: Option<String>,
+	/// 来源更新时间。
+	pub source_updated_at: Option<String>,
+}
+
+/// 港股新股递表记录分页请求参数。
+///
+/// 对应 GET /api/hk-share/ipo/application-list。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/hk-share-ipo/)。
+#[derive(Debug, Serialize)]
+pub struct HkShareIpoApplicationListRequest {
+	/// 页码，从 1 开始，省略时默认为 1。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub page: Option<u32>,
+}
+
+/// 港股新股递表记录响应。
+///
+/// 对应 GET /api/hk-share/ipo/application-list。
+#[derive(Debug, Deserialize)]
+pub struct HkShareIpoApplicationListResponse {
+	/// 递表记录。
+	#[serde(default)]
+	pub item: Vec<HkShareIpoApplicationListItem>,
+	/// 分页信息。
+	pub pagination: HkShareIpoApplicationListPagination,
+}
+
+/// 港股新股递表记录中的单条申请。
+#[derive(Debug, Deserialize)]
+pub struct HkShareIpoApplicationListItem {
+	/// 递表公司名称。
+	pub company_name: String,
+	/// 递表日期。
+	pub application_date: Option<String>,
+}
+
+/// 港股新股递表记录分页信息。
+#[derive(Debug, Deserialize)]
+pub struct HkShareIpoApplicationListPagination {
+	/// 当前页码，从 1 开始。
+	pub page: u32,
+	/// 每页记录条数。
+	pub size: u32,
+	/// 记录总数，来源未提供时为空。
+	pub total: Option<i64>,
+	/// 是否存在下一页。
+	pub has_next: bool,
+}
+
+/// 港股认购与待上市日历请求参数。
+///
+/// 对应 GET /api/hk-share/ipo/calendar-list。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/hk-share-ipo/)。
+#[derive(Debug, Serialize)]
+pub struct HkShareIpoCalendarListRequest {
+	/// 发行阶段，可传 subscribable 或 awaiting_listing。
+	pub status: String,
+}
+
+/// 港股认购与待上市日历响应。
+///
+/// 对应 GET /api/hk-share/ipo/calendar-list。
+#[derive(Debug, Deserialize)]
+pub struct HkShareIpoCalendarListResponse {
+	/// 查询发行阶段。
+	pub status: String,
+	/// 发行记录列表。
+	#[serde(default)]
+	pub item: Vec<HkShareIpoCalendarListItem>,
+}
+
+/// 港股认购与待上市日历中的发行记录。
+#[derive(Debug, Deserialize)]
+pub struct HkShareIpoCalendarListItem {
+	/// 发行记录标识。
+	pub issue_code: String,
+	/// 正式证券完整同花顺代码，尚未确认时为空。
+	pub thscode: Option<String>,
+	/// 发行股票名称。
+	pub name: String,
+	/// 上市日期。
+	pub listing_date: Option<String>,
+	/// 已确定的发行价，单位为港元。
+	pub issue_price: Option<f64>,
+	/// 币种代码。
+	pub currency: Option<String>,
+	/// 公共招股截止日期。
+	pub subscription_end_date: Option<String>,
+	/// 业务返回的入场费，单位为港元。
+	pub entry_fee: Option<f64>,
+	/// 招股价展示文本。
+	pub issue_price_text: Option<String>,
+}
+
+/// 港股新股发行详情请求参数。
+///
+/// 对应 GET /api/hk-share/ipo/issue-detail。见[官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/hk-share-ipo/)。
+#[derive(Debug, Serialize)]
+pub struct HkShareIpoIssueDetailRequest {
+	/// 日历返回的发行记录标识，最多 32 个字符。
+	pub issue_code: String,
+}
+
+/// 港股新股发行详情响应。
+///
+/// 对应 GET /api/hk-share/ipo/issue-detail。
+#[derive(Debug, Deserialize)]
+pub struct HkShareIpoIssueDetailResponse {
+	/// 发行记录标识。
+	pub issue_code: String,
+	/// 金额币种。
+	pub currency: String,
+	/// 招股价格区间。
+	pub issue_price_range: Option<HkShareIpoIssueDetailPriceRange>,
+	/// 每手股数。
+	pub lot_size: Option<u64>,
+	/// 业务返回的入场费，单位为港元。
+	pub entry_fee: Option<f64>,
+}
+
+/// 港股新股发行价格区间。
+#[derive(Debug, Deserialize)]
+pub struct HkShareIpoIssueDetailPriceRange {
+	/// 招股价下限，单位为港元。
+	pub lower: Option<f64>,
+	/// 招股价上限，单位为港元。
+	pub upper: Option<f64>,
+}
