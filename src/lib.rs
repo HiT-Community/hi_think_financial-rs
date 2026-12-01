@@ -203,6 +203,19 @@ impl HiThinkFinancialClient {
 		self.request(PATH, Some(req)).await
 	}
 
+	/// 批量获取最多 10 只 ETF 的前复权历史日 K 线。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/fund/market/historical-batch`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/fund-market/#historical-batch)
+	pub async fn fund_market_historical_batch(
+		&self,
+		req: types::FundMarketHistoricalBatchRequest,
+	) -> anyhow::Result<types::FundMarketHistoricalBatchResponse> {
+		const PATH: &str = "api/fund/market/historical-batch";
+
+		self.request(PATH, Some(req)).await
+	}
+
 	/// 获取单只或多只 A 股的最新行情快照，或按分页遍历全市场快照。
 	///
 	/// 接口地址：`GET /api/a-share/prices/snapshot`。
@@ -234,6 +247,19 @@ impl HiThinkFinancialClient {
 		req: types::ASharePricesHistoricalRequest,
 	) -> anyhow::Result<types::ASharePricesHistoricalResponse> {
 		const PATH: &str = "api/a-share/prices/historical";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 批量获取最多 10 只 A 股的历史日线、周线或月线。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/a-share/prices/historical-batch`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/prices/#historical-batch)
+	pub async fn a_share_prices_historical_batch(
+		&self,
+		req: types::ASharePricesHistoricalBatchRequest,
+	) -> anyhow::Result<types::ASharePricesHistoricalBatchResponse> {
+		const PATH: &str = "api/a-share/prices/historical-batch";
 
 		self.request(PATH, Some(req)).await
 	}
@@ -295,6 +321,19 @@ impl HiThinkFinancialClient {
 		self.request(PATH, Some(req)).await
 	}
 
+	/// 批量获取最多 10 只 A 股的整体合并利润表。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/a-share/financials/income-statements-batch`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/financials/#income-statements-batch)
+	pub async fn income_statements_batch(
+		&self,
+		req: types::IncomeStatementsBatchRequest,
+	) -> anyhow::Result<types::IncomeStatementsBatchResponse> {
+		const PATH: &str = "api/a-share/financials/income-statements-batch";
+
+		self.request(PATH, Some(req)).await
+	}
+
 	/// 获取单只 A 股的整体合并资产负债表多期序列。
 	///
 	/// 接口地址：`GET /api/a-share/financials/balance-sheets`。
@@ -307,6 +346,19 @@ impl HiThinkFinancialClient {
 		self.request(PATH, Some(req)).await
 	}
 
+	/// 批量获取最多 10 只 A 股的整体合并资产负债表。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/a-share/financials/balance-sheets-batch`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/financials/#balance-sheets-batch)
+	pub async fn balance_sheets_batch(
+		&self,
+		req: types::BalanceSheetsBatchRequest,
+	) -> anyhow::Result<types::BalanceSheetsBatchResponse> {
+		const PATH: &str = "api/a-share/financials/balance-sheets-batch";
+
+		self.request(PATH, Some(req)).await
+	}
+
 	/// 获取单只 A 股的整体合并现金流量表多期序列。
 	///
 	/// 接口地址：`GET /api/a-share/financials/cash-flow-statements`。
@@ -315,6 +367,19 @@ impl HiThinkFinancialClient {
 		req: types::FinancialStatementsRequest,
 	) -> anyhow::Result<types::FinancialStatementsResponse<types::CashFlowStatementItem>> {
 		const PATH: &str = "api/a-share/financials/cash-flow-statements";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 批量获取最多 10 只 A 股的整体合并现金流量表。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/a-share/financials/cash-flow-statements-batch`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/financials/#cash-flow-statements-batch)
+	pub async fn cash_flow_statements_batch(
+		&self,
+		req: types::CashFlowStatementsBatchRequest,
+	) -> anyhow::Result<types::CashFlowStatementsBatchResponse> {
+		const PATH: &str = "api/a-share/financials/cash-flow-statements-batch";
 
 		self.request(PATH, Some(req)).await
 	}
@@ -394,6 +459,19 @@ impl HiThinkFinancialClient {
 		req: types::IndexPricesHistoricalRequest,
 	) -> anyhow::Result<types::IndexPricesHistoricalResponse> {
 		const PATH: &str = "api/a-share-index/prices/historical";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 批量获取最多 10 只交易所指数或同花顺板块指数的历史日 K 线。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/a-share-index/prices/historical-batch`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/a-share-index/#historical-batch)
+	pub async fn index_prices_historical_batch(
+		&self,
+		req: types::IndexPricesHistoricalBatchRequest,
+	) -> anyhow::Result<types::IndexPricesHistoricalBatchResponse> {
+		const PATH: &str = "api/a-share-index/prices/historical-batch";
 
 		self.request(PATH, Some(req)).await
 	}
@@ -553,6 +631,227 @@ mod tests {
 			api_key: "test-api-key".to_string(),
 			inner: reqwest::Client::builder().no_proxy().build().unwrap(),
 		}
+	}
+
+	fn batch_response(
+		mut data: serde_json::Value,
+		thscode: &str,
+		empty_thscode: &str,
+		record: serde_json::Value,
+	) -> String {
+		data["item"] = serde_json::json!([
+			{ "thscode": thscode, "timestamp": 1767110400000_i64, "item": [record] },
+			{ "thscode": empty_thscode, "timestamp": null, "item": [] }
+		]);
+		serde_json::json!({
+			"code": 0, "message": "success", "request_id": "batch-request", "data": data
+		})
+		.to_string()
+	}
+
+	#[tokio::test]
+	async fn historical_batches_use_their_own_paths_queries_and_groups() {
+		let bar = serde_json::json!({
+			"date_ms": 1767110400000_i64,
+			"open_price": 4.725, "high_price": 4.769, "low_price": 4.687,
+			"close_price": 4.759, "volume": 332046160, "turnover": 1709347700
+		});
+		let start = 1_735_660_800_000_i64;
+		let end = 1_767_196_800_000_i64;
+
+		let (base_url, server) = spawn_server(batch_response(
+			serde_json::json!({ "interval": "1mo", "adjust": "backward" }),
+			"600519.SH",
+			"000001.SZ",
+			bar.clone(),
+		));
+		let stock = client_for(base_url)
+			.a_share_prices_historical_batch(types::ASharePricesHistoricalBatchRequest {
+				thscodes: "600519.SH,000001.SZ,600519.SH".into(),
+				interval: types::ASharePricesHistoricalBatchInterval::Month1,
+				start,
+				end,
+				adjust: Some(types::PriceAdjust::Backward),
+			})
+			.await
+			.unwrap();
+		let request = server.join().unwrap();
+		assert!(request.starts_with(
+			"GET /api/a-share/prices/historical-batch?thscodes=600519.SH%2C000001.SZ%2C600519.SH&interval=1mo&start=1735660800000&end=1767196800000&adjust=backward HTTP/1.1\r\n"
+		));
+		assert!(request.to_ascii_lowercase().contains("x-api-key: test-api-key\r\n"));
+		assert_eq!(stock.interval, types::ASharePricesHistoricalBatchInterval::Month1);
+		assert_eq!(stock.adjust, types::PriceAdjust::Backward);
+		assert_eq!(stock.item[0].thscode, "600519.SH");
+		assert_eq!(stock.item[0].timestamp, Some(1_767_110_400_000));
+		assert_eq!(stock.item[0].item[0].close_price, 4.759);
+		assert_eq!(stock.item[1].thscode, "000001.SZ");
+		assert_eq!(stock.item[1].timestamp, None);
+		assert!(stock.item[1].item.is_empty());
+
+		let (base_url, server) = spawn_server(batch_response(
+			serde_json::json!({ "interval": "1d", "adjust": null }),
+			"000001.SH",
+			"399001.SZ",
+			bar.clone(),
+		));
+		let index = client_for(base_url)
+			.index_prices_historical_batch(types::IndexPricesHistoricalBatchRequest {
+				thscodes: "000001.SH,399001.SZ".into(),
+				interval: types::PriceInterval::Day1,
+				start,
+				end,
+			})
+			.await
+			.unwrap();
+		assert!(server.join().unwrap().starts_with(
+			"GET /api/a-share-index/prices/historical-batch?thscodes=000001.SH%2C399001.SZ&interval=1d&start=1735660800000&end=1767196800000 HTTP/1.1\r\n"
+		));
+		assert_eq!(index.adjust, None);
+		assert_eq!(index.item[0].item[0].date_ms, 1_767_110_400_000);
+		assert_eq!(index.item[1].timestamp, None);
+		assert!(index.item[1].item.is_empty());
+
+		let (base_url, server) = spawn_server(batch_response(
+			serde_json::json!({ "interval": "1d", "adjust": null }),
+			"510300.SH",
+			"159915.SZ",
+			bar,
+		));
+		let etf = client_for(base_url)
+			.fund_market_historical_batch(types::FundMarketHistoricalBatchRequest {
+				thscodes: "510300.SH,159915.SZ".into(),
+				interval: None,
+				start,
+				end,
+			})
+			.await
+			.unwrap();
+		assert!(server.join().unwrap().starts_with(
+			"GET /api/fund/market/historical-batch?thscodes=510300.SH%2C159915.SZ&start=1735660800000&end=1767196800000 HTTP/1.1\r\n"
+		));
+		assert_eq!(etf.interval, types::PriceInterval::Day1);
+		assert_eq!(etf.adjust, None);
+		assert_eq!(etf.item[0].item[0].close_price, 4.759);
+		assert_eq!(etf.item[1].timestamp, None);
+		assert!(etf.item[1].item.is_empty());
+	}
+
+	#[tokio::test]
+	async fn financial_batches_use_their_own_paths_queries_and_report_rows() {
+		let metadata = serde_json::json!({
+			"thscode": "600519.SH", "ticker": "600519", "period": "annual",
+			"fiscal_year": 2024, "fiscal_period": "FY", "report_date_ms": 1767110400000_i64,
+			"period_end_ms": 1767110400000_i64, "currency": "CNY"
+		});
+		let thscodes = "600519.SH,000858.SZ";
+
+		let mut income_record = metadata.clone();
+		income_record["operating_income"] = serde_json::json!(1000);
+		income_record["basic_eps"] = serde_json::Value::Null;
+		let (base_url, server) = spawn_server(batch_response(
+			serde_json::json!({}),
+			"600519.SH",
+			"000858.SZ",
+			income_record,
+		));
+		let income = client_for(base_url)
+			.income_statements_batch(types::IncomeStatementsBatchRequest {
+				thscodes: thscodes.into(),
+				period: types::FinancialPeriod::Annual,
+				limit: Some(4),
+				start: None,
+				end: None,
+			})
+			.await
+			.unwrap();
+		assert!(server.join().unwrap().starts_with(
+			"GET /api/a-share/financials/income-statements-batch?thscodes=600519.SH%2C000858.SZ&period=annual&limit=4 HTTP/1.1\r\n"
+		));
+		assert_eq!(income.item[0].item[0].operating_income, Some(1000.0));
+		assert_eq!(income.item[0].item[0].basic_eps, None);
+		assert_eq!(income.item[0].item[0].metadata.thscode, "600519.SH");
+		assert_eq!(income.item[1].thscode, "000858.SZ");
+		assert_eq!(income.item[1].timestamp, None);
+		assert!(income.item[1].item.is_empty());
+
+		let mut balance_record = metadata.clone();
+		balance_record["assets_total"] = serde_json::json!(2000);
+		let (base_url, server) = spawn_server(batch_response(
+			serde_json::json!({}),
+			"600519.SH",
+			"000858.SZ",
+			balance_record,
+		));
+		let balance = client_for(base_url)
+			.balance_sheets_batch(types::BalanceSheetsBatchRequest {
+				thscodes: thscodes.into(),
+				period: types::FinancialPeriod::Annual,
+				limit: None,
+				start: Some(1_735_660_800_000),
+				end: Some(1_767_196_800_000),
+			})
+			.await
+			.unwrap();
+		assert!(server.join().unwrap().starts_with(
+			"GET /api/a-share/financials/balance-sheets-batch?thscodes=600519.SH%2C000858.SZ&period=annual&start=1735660800000&end=1767196800000 HTTP/1.1\r\n"
+		));
+		assert_eq!(balance.item[0].item[0].assets_total, Some(2000.0));
+		assert_eq!(balance.item[1].timestamp, None);
+		assert!(balance.item[1].item.is_empty());
+
+		let mut cash_flow_record = metadata;
+		cash_flow_record["invest_cash_flow_net"] = serde_json::json!(-3000);
+		let (base_url, server) = spawn_server(batch_response(
+			serde_json::json!({}),
+			"600519.SH",
+			"000858.SZ",
+			cash_flow_record,
+		));
+		let cash_flow = client_for(base_url)
+			.cash_flow_statements_batch(types::CashFlowStatementsBatchRequest {
+				thscodes: thscodes.into(),
+				period: types::FinancialPeriod::Annual,
+				limit: None,
+				start: None,
+				end: None,
+			})
+			.await
+			.unwrap();
+		assert!(server.join().unwrap().starts_with(
+			"GET /api/a-share/financials/cash-flow-statements-batch?thscodes=600519.SH%2C000858.SZ&period=annual HTTP/1.1\r\n"
+		));
+		assert_eq!(cash_flow.item[0].item[0].invest_cash_flow_net, Some(-3000.0));
+		assert_eq!(cash_flow.item[1].timestamp, None);
+		assert!(cash_flow.item[1].item.is_empty());
+	}
+
+	#[tokio::test]
+	async fn historical_batch_returns_the_server_error_for_too_many_code_items() {
+		let response = serde_json::json!({
+			"code": 1003,
+			"message": "at most 10 raw codes",
+			"request_id": "batch-limit",
+			"data": null
+		});
+		let (base_url, server) = spawn_server(response.to_string());
+		let thscodes = ["600519.SH"; 11].join(",");
+		let error = client_for(base_url)
+			.a_share_prices_historical_batch(types::ASharePricesHistoricalBatchRequest {
+				thscodes,
+				interval: types::ASharePricesHistoricalBatchInterval::Week1,
+				start: 1_735_660_800_000,
+				end: 1_767_196_800_000,
+				adjust: None,
+			})
+			.await
+			.unwrap_err();
+		let request = server.join().unwrap();
+		assert!(request.contains(&["600519.SH"; 11].join("%2C")));
+		assert!(request.contains("&interval=1w&"));
+		assert!(!request.contains("&adjust="));
+		assert!(error.to_string().contains("code=1003"));
+		assert!(error.to_string().contains("request_id=batch-limit"));
 	}
 
 	#[tokio::test]

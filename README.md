@@ -276,6 +276,17 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ## 提供的接口
 
+历史 K 线和财报各有原生批量方法。每次在 `thscodes` 中传入最多 10 个完整代码，以英文逗号分隔。服务端按去重前的数量校验，响应按有效标的分组。有资格查询但无数据的标的仍会返回，组内 `timestamp` 为 `null`，`item` 为空列表。
+
+| 批量数据 | SDK 方法 | 官方文档 |
+| --- | --- | --- |
+| A 股历史日线、周线、月线 | `a_share_prices_historical_batch` | [A 股历史 K 线](https://fuyao.aicubes.cn/docs/api-reference/prices/#historical-batch) |
+| 指数历史日线 | `index_prices_historical_batch` | [指数历史 K 线](https://fuyao.aicubes.cn/docs/api-reference/a-share-index/#historical-batch) |
+| ETF 前复权历史日线 | `fund_market_historical_batch` | [ETF 历史日线](https://fuyao.aicubes.cn/docs/api-reference/fund-market/#historical-batch) |
+| A 股利润表 | `income_statements_batch` | [批量利润表](https://fuyao.aicubes.cn/docs/api-reference/financials/#income-statements-batch) |
+| A 股资产负债表 | `balance_sheets_batch` | [批量资产负债表](https://fuyao.aicubes.cn/docs/api-reference/financials/#balance-sheets-batch) |
+| A 股现金流量表 | `cash_flow_statements_batch` | [批量现金流量表](https://fuyao.aicubes.cn/docs/api-reference/financials/#cash-flow-statements-batch) |
+
 - 标的检索与代码表
 - 基金资料、重仓股、净值、收益与持有人结构
 - 场内 ETF/LOF 行情快照，通过 `fund_market_snapshot` 的 `thscode` 参数一次查询最多 100 个证券代码

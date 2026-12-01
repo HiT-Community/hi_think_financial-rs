@@ -343,7 +343,59 @@ pub struct ASharePricesHistoricalResponse {
 	pub item: Vec<PriceBarItem>,
 }
 
-/// 单条日 K 线记录。
+/// A 股批量历史 K 线的周期。
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+pub enum ASharePricesHistoricalBatchInterval {
+	/// 日线，序列化为 `1d`。
+	#[serde(rename = "1d")]
+	Day1,
+	/// 周线，序列化为 `1w`。
+	#[serde(rename = "1w")]
+	Week1,
+	/// 月线，序列化为 `1mo`。
+	#[serde(rename = "1mo")]
+	Month1,
+}
+
+/// A 股批量历史 K 线的请求参数。
+#[derive(Debug, Serialize)]
+pub struct ASharePricesHistoricalBatchRequest {
+	/// 以英文逗号分隔的完整 A 股代码，去重前最多 10 项。
+	pub thscodes: String,
+	/// 整批使用的 K 线周期，支持日线、周线和月线。
+	pub interval: ASharePricesHistoricalBatchInterval,
+	/// 查询起点，非负 Unix 毫秒时间戳。
+	pub start: i64,
+	/// 查询终点，非负 Unix 毫秒时间戳。不得早于起点，窗口最长 10 个自然年。
+	pub end: i64,
+	/// 整批使用的复权方式，省略时服务端默认前复权。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub adjust: Option<PriceAdjust>,
+}
+
+/// A 股批量历史 K 线的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct ASharePricesHistoricalBatchResponse {
+	/// 整批使用的 K 线周期。
+	pub interval: ASharePricesHistoricalBatchInterval,
+	/// 整批使用的实际复权方式。
+	pub adjust: PriceAdjust,
+	/// 有效标的分组，按规范化后首次出现的代码顺序排列。
+	pub item: Vec<ASharePricesHistoricalBatchGroup>,
+}
+
+/// A 股批量历史 K 线中单个标的的数据。
+#[derive(Debug, Deserialize)]
+pub struct ASharePricesHistoricalBatchGroup {
+	/// 规范化后的完整 A 股代码。
+	pub thscode: String,
+	/// 最新一根 K 线的上游有效时间，单位为 Unix 毫秒。无记录时为 `null`。
+	pub timestamp: Option<i64>,
+	/// 该股的 K 线，按时间升序排列。无记录时为空列表。
+	pub item: Vec<PriceBarItem>,
+}
+
+/// 单条 K 线记录。
 #[derive(Debug, Deserialize)]
 pub struct PriceBarItem {
 	/// K 线日期，Unix 毫秒时间戳。
@@ -557,6 +609,114 @@ pub struct CashFlowStatementItem {
 	pub cash_equivalents_net_addition: Option<f64>,
 }
 
+/// A 股批量利润表的请求参数。
+#[derive(Debug, Serialize)]
+pub struct IncomeStatementsBatchRequest {
+	/// 以英文逗号分隔的完整 A 股代码，去重前最多 10 项。
+	pub thscodes: String,
+	/// 报告期类型，年报仅取第四季度，季报取每个季度末。
+	pub period: FinancialPeriod,
+	/// 每只股票最近的报告期数，范围为 1 至 20，默认值为 4。与区间模式互斥。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub limit: Option<u8>,
+	/// 报告期末区间的起点，非负 Unix 毫秒时间戳。与 `end` 成对提供。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub start: Option<i64>,
+	/// 报告期末区间的终点，非负 Unix 毫秒时间戳。不得早于起点，窗口最长 10 个自然年。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub end: Option<i64>,
+}
+
+/// A 股批量利润表的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct IncomeStatementsBatchResponse {
+	/// 有效标的分组，按规范化后首次出现的代码顺序排列。
+	pub item: Vec<IncomeStatementsBatchGroup>,
+}
+
+/// A 股批量利润表中单只股票的数据。
+#[derive(Debug, Deserialize)]
+pub struct IncomeStatementsBatchGroup {
+	/// 规范化后的完整 A 股代码。
+	pub thscode: String,
+	/// 本组最大的报告期末时间，单位为 Unix 毫秒。无记录时为 `null`。
+	pub timestamp: Option<i64>,
+	/// 该股的利润表，按报告期末降序排列。无记录时为空列表。
+	pub item: Vec<IncomeStatementItem>,
+}
+
+/// A 股批量资产负债表的请求参数。
+#[derive(Debug, Serialize)]
+pub struct BalanceSheetsBatchRequest {
+	/// 以英文逗号分隔的完整 A 股代码，去重前最多 10 项。
+	pub thscodes: String,
+	/// 报告期类型，年报仅取第四季度，季报取每个季度末。
+	pub period: FinancialPeriod,
+	/// 每只股票最近的报告期数，范围为 1 至 20，默认值为 4。与区间模式互斥。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub limit: Option<u8>,
+	/// 报告期末区间的起点，非负 Unix 毫秒时间戳。与 `end` 成对提供。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub start: Option<i64>,
+	/// 报告期末区间的终点，非负 Unix 毫秒时间戳。不得早于起点，窗口最长 10 个自然年。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub end: Option<i64>,
+}
+
+/// A 股批量资产负债表的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct BalanceSheetsBatchResponse {
+	/// 有效标的分组，按规范化后首次出现的代码顺序排列。
+	pub item: Vec<BalanceSheetsBatchGroup>,
+}
+
+/// A 股批量资产负债表中单只股票的数据。
+#[derive(Debug, Deserialize)]
+pub struct BalanceSheetsBatchGroup {
+	/// 规范化后的完整 A 股代码。
+	pub thscode: String,
+	/// 本组最大的报告期末时间，单位为 Unix 毫秒。无记录时为 `null`。
+	pub timestamp: Option<i64>,
+	/// 该股的资产负债表，按报告期末降序排列。无记录时为空列表。
+	pub item: Vec<BalanceSheetItem>,
+}
+
+/// A 股批量现金流量表的请求参数。
+#[derive(Debug, Serialize)]
+pub struct CashFlowStatementsBatchRequest {
+	/// 以英文逗号分隔的完整 A 股代码，去重前最多 10 项。
+	pub thscodes: String,
+	/// 报告期类型，年报仅取第四季度，季报取每个季度末。
+	pub period: FinancialPeriod,
+	/// 每只股票最近的报告期数，范围为 1 至 20，默认值为 4。与区间模式互斥。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub limit: Option<u8>,
+	/// 报告期末区间的起点，非负 Unix 毫秒时间戳。与 `end` 成对提供。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub start: Option<i64>,
+	/// 报告期末区间的终点，非负 Unix 毫秒时间戳。不得早于起点，窗口最长 10 个自然年。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub end: Option<i64>,
+}
+
+/// A 股批量现金流量表的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct CashFlowStatementsBatchResponse {
+	/// 有效标的分组，按规范化后首次出现的代码顺序排列。
+	pub item: Vec<CashFlowStatementsBatchGroup>,
+}
+
+/// A 股批量现金流量表中单只股票的数据。
+#[derive(Debug, Deserialize)]
+pub struct CashFlowStatementsBatchGroup {
+	/// 规范化后的完整 A 股代码。
+	pub thscode: String,
+	/// 本组最大的报告期末时间，单位为 Unix 毫秒。无记录时为 `null`。
+	pub timestamp: Option<i64>,
+	/// 该股的现金流量表，按报告期末降序排列。无记录时为空列表。
+	pub item: Vec<CashFlowStatementItem>,
+}
+
 /// 财务指标接口的请求参数。
 ///
 /// 接口地址：`GET /api/a-share/financials/indicators`。
@@ -744,6 +904,41 @@ pub struct IndexPricesHistoricalResponse {
 	/// 指数不存在复权语义，服务端固定返回 `null`。
 	pub adjust: Option<PriceAdjust>,
 	/// K 线记录列表。
+	pub item: Vec<PriceBarItem>,
+}
+
+/// 指数批量历史 K 线的请求参数。
+#[derive(Debug, Serialize)]
+pub struct IndexPricesHistoricalBatchRequest {
+	/// 以英文逗号分隔的完整指数代码，去重前最多 10 项。
+	pub thscodes: String,
+	/// 整批使用的 K 线周期，当前仅支持日线 `1d`。
+	pub interval: PriceInterval,
+	/// 查询起点，非负 Unix 毫秒时间戳。最早为上海查询日向前五个自然年的当地零点。
+	pub start: i64,
+	/// 查询终点，非负 Unix 毫秒时间戳。不得早于起点，区间须落在近五年的范围内。
+	pub end: i64,
+}
+
+/// 指数批量历史 K 线的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct IndexPricesHistoricalBatchResponse {
+	/// 整批使用的 K 线周期，固定为日线 `1d`。
+	pub interval: PriceInterval,
+	/// 服务端固定返回 `null`。
+	pub adjust: Option<PriceAdjust>,
+	/// 有效指数分组，按规范化后首次出现的代码顺序排列。
+	pub item: Vec<IndexPricesHistoricalBatchGroup>,
+}
+
+/// 指数批量历史 K 线中单个指数的数据。
+#[derive(Debug, Deserialize)]
+pub struct IndexPricesHistoricalBatchGroup {
+	/// 规范化后的完整指数代码。
+	pub thscode: String,
+	/// 最新一根 K 线的上游有效时间，单位为 Unix 毫秒。无记录时为 `null`。
+	pub timestamp: Option<i64>,
+	/// 该指数的日 K 线，按时间升序排列。无记录时为空列表。
 	pub item: Vec<PriceBarItem>,
 }
 
@@ -1408,6 +1603,42 @@ pub struct FundMarketHistoricalResponse {
 	/// 服务端固定返回 `null`，价格字段采用前复权口径。
 	pub adjust: Option<PriceAdjust>,
 	/// 前复权历史日 K 线记录。
+	pub item: Vec<PriceBarItem>,
+}
+
+/// ETF 批量历史日 K 线的请求参数。
+#[derive(Debug, Serialize)]
+pub struct FundMarketHistoricalBatchRequest {
+	/// 以英文逗号分隔的完整 ETF 代码，去重前最多 10 项。
+	pub thscodes: String,
+	/// K 线周期，当前仅支持日线 `1d`，省略时服务端使用日线。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub interval: Option<PriceInterval>,
+	/// 查询起点，非负 Unix 毫秒时间戳。
+	pub start: i64,
+	/// 查询终点，非负 Unix 毫秒时间戳。不得早于起点，窗口最长五个自然年。
+	pub end: i64,
+}
+
+/// ETF 批量历史日 K 线的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct FundMarketHistoricalBatchResponse {
+	/// 整批使用的 K 线周期，固定为日线 `1d`。
+	pub interval: PriceInterval,
+	/// 服务端固定返回 `null`，价格采用前复权口径。
+	pub adjust: Option<PriceAdjust>,
+	/// 有效 ETF 分组，按规范化后首次出现的代码顺序排列。
+	pub item: Vec<FundMarketHistoricalBatchGroup>,
+}
+
+/// ETF 批量历史日 K 线中单只 ETF 的数据。
+#[derive(Debug, Deserialize)]
+pub struct FundMarketHistoricalBatchGroup {
+	/// 规范化后的完整 ETF 代码。
+	pub thscode: String,
+	/// 最新一根 K 线的上游有效时间，单位为 Unix 毫秒。无记录时为 `null`。
+	pub timestamp: Option<i64>,
+	/// 该 ETF 的前复权日 K 线，按时间升序排列。无记录时为空列表。
 	pub item: Vec<PriceBarItem>,
 }
 
