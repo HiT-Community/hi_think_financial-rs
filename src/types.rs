@@ -1,5 +1,6 @@
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
+use serde_json::{Map, Value};
 
 /// 同花顺金融数据 API 的统一响应信封。
 #[derive(Deserialize, Debug)]
@@ -1787,17 +1788,1901 @@ pub struct FundProfileItem {
 	pub manager_name: Option<String>,
 }
 
+/// 个股反查接口支持的指数分类。
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum StockSectorType {
+	/// 概念板块。
+	CnConcept,
+	/// 行业板块。
+	Industry,
+	/// 地域板块。
+	Region,
+	/// 特色指数。
+	Tszs,
+}
+
+/// [个股反查行业与板块](https://fuyao.aicubes.cn/docs/api-reference/a-share-index/#stock-sector-memberships)的查询参数。
+#[derive(Debug, Serialize)]
+pub struct ThsIndexListByStockRequest {
+	/// 1 至 100 个完整个股代码，以英文逗号分隔。上限按去重前的数量计算。
+	pub thscode: String,
+	/// 可筛选单一分类，省略时查询全部四类。
+	#[serde(rename = "type", skip_serializing_if = "Option::is_none")]
+	pub sector_type: Option<StockSectorType>,
+}
+
+/// [个股反查行业与板块](https://fuyao.aicubes.cn/docs/api-reference/a-share-index/#stock-sector-memberships)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct ThsIndexListByStockResponse {
+	/// 个股分组，按规范化输入顺序返回。
+	pub item: Vec<ThsIndexListByStockGroup>,
+}
+
+/// 单只个股匹配的行业与板块。
+#[derive(Debug, Deserialize)]
+pub struct ThsIndexListByStockGroup {
+	/// 规范化后的完整个股代码。
+	pub thscode: String,
+	/// 匹配的行业与板块，去重后按分类和代码升序排列。
+	pub index_list: Vec<ThsIndexListByStockItem>,
+}
+
+/// 个股所属的一个行业或板块。
+#[derive(Debug, Deserialize)]
+pub struct ThsIndexListByStockItem {
+	/// 行业或板块的标准代码。
+	pub thscode: String,
+	/// 行业或板块的名称。
+	pub name: String,
+	/// 行业或板块的分类。
+	#[serde(rename = "type")]
+	pub sector_type: StockSectorType,
+}
+
+/// 跌停股票池支持的排序字段。
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LimitDownSortField {
+	/// 最后跌停时间。
+	LastLimitTime,
+	/// 首次跌停时间。
+	FirstLimitTime,
+	/// 最新价。
+	LastPrice,
+	/// 涨跌幅。
+	PriceChangeRatioPct,
+	/// 换手率。
+	TurnoverRatioPct,
+}
+
+/// 跌停股票池的排序方向。
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum LimitDownSortDirection {
+	/// 升序。
+	Asc,
+	/// 降序。
+	Desc,
+}
+
+/// [跌停股票池](https://fuyao.aicubes.cn/docs/api-reference/limit-up-data/#跌停股票池)的查询参数。
+#[derive(Debug, Default, Serialize)]
+pub struct LimitDownPoolRequest {
+	/// 交易日在上海时区零点的 Unix 毫秒时间戳，默认使用当前自然日。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub date_ms: Option<i64>,
+	/// 从 1 开始的页码，默认为 1。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub page: Option<u32>,
+	/// 每页条数，范围为 1 至 200，默认为 50。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub size: Option<u16>,
+	/// 排序字段，默认按最后跌停时间排序。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub sort_field: Option<LimitDownSortField>,
+	/// 排序方向，支持 `asc` 和 `desc`，默认降序。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub sort_dir: Option<LimitDownSortDirection>,
+}
+
+/// [跌停股票池](https://fuyao.aicubes.cn/docs/api-reference/limit-up-data/#跌停股票池)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct LimitDownPoolResponse {
+	/// 数据就绪时间，单位为 Unix 毫秒。
+	pub timestamp: i64,
+	/// 跌停股票池分页信息。
+	pub pagination: LimitDownPoolPagination,
+	/// 当前页的跌停股票。
+	pub item: Vec<LimitDownPoolItem>,
+}
+
+/// 跌停股票池分页信息。
+#[derive(Debug, Deserialize)]
+pub struct LimitDownPoolPagination {
+	/// 记录总数。
+	pub total: i64,
+	/// 总页数。
+	pub pages: i64,
+	/// 每页条数。
+	pub size: i64,
+	/// 从 1 开始的当前页码。
+	pub page: i64,
+}
+
+/// 单只跌停股票。
+#[derive(Debug, Deserialize)]
+pub struct LimitDownPoolItem {
+	/// 完整同花顺代码。
+	pub thscode: String,
+	/// 纯股票代码。
+	pub ticker: String,
+	/// 股票名称。
+	pub name: String,
+	/// 最新价。
+	pub last_price: f64,
+	/// 涨跌幅，百分数原值。
+	pub price_change_ratio_pct: f64,
+	/// 首次跌停时间，格式为上海时区 `HH:mm`。
+	pub first_limit_time: String,
+	/// 最后跌停时间，格式为上海时区 `HH:mm`。
+	pub last_limit_time: String,
+	/// 换手率，百分数原值。
+	pub turnover_ratio_pct: f64,
+}
+
+/// 炸板股票池支持的排序字段。
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LimitBreakSortField {
+	/// 涨跌幅。
+	PriceChangeRatioPct,
+	/// 开板次数。
+	OpenTimes,
+	/// 最新价。
+	LastPrice,
+	/// 换手率。
+	TurnoverRatioPct,
+	/// 成交额。
+	Turnover,
+}
+
+/// 炸板股票池的排序方向。
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum LimitBreakSortDirection {
+	/// 升序。
+	Asc,
+	/// 降序。
+	Desc,
+}
+
+/// [炸板股票池](https://fuyao.aicubes.cn/docs/api-reference/limit-up-data/#炸板股票池)的查询参数。
+#[derive(Debug, Default, Serialize)]
+pub struct LimitBreakPoolRequest {
+	/// 交易日在上海时区零点的 Unix 毫秒时间戳，默认使用当前自然日。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub date_ms: Option<i64>,
+	/// 从 1 开始的页码，默认为 1。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub page: Option<u32>,
+	/// 每页条数，范围为 1 至 200，默认为 50。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub size: Option<u16>,
+	/// 排序字段，默认按涨跌幅排序。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub sort_field: Option<LimitBreakSortField>,
+	/// 排序方向，支持 `asc` 和 `desc`，默认降序。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub sort_dir: Option<LimitBreakSortDirection>,
+}
+
+/// [炸板股票池](https://fuyao.aicubes.cn/docs/api-reference/limit-up-data/#炸板股票池)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct LimitBreakPoolResponse {
+	/// 数据就绪时间，单位为 Unix 毫秒。
+	pub timestamp: i64,
+	/// 炸板股票池分页信息。
+	pub pagination: LimitBreakPoolPagination,
+	/// 当前页的炸板股票。
+	pub item: Vec<LimitBreakPoolItem>,
+}
+
+/// 炸板股票池分页信息。
+#[derive(Debug, Deserialize)]
+pub struct LimitBreakPoolPagination {
+	/// 记录总数。
+	pub total: i64,
+	/// 总页数。
+	pub pages: i64,
+	/// 每页条数。
+	pub size: i64,
+	/// 从 1 开始的当前页码。
+	pub page: i64,
+}
+
+/// 单只炸板股票。
+#[derive(Debug, Deserialize)]
+pub struct LimitBreakPoolItem {
+	/// 完整同花顺代码。
+	pub thscode: String,
+	/// 纯股票代码。
+	pub ticker: String,
+	/// 股票名称。
+	pub name: String,
+	/// 最新价。
+	pub last_price: f64,
+	/// 涨跌幅，百分数原值。
+	pub price_change_ratio_pct: f64,
+	/// 开板次数。
+	pub open_times: i64,
+	/// 首次封板时间，格式为上海时区 `HH:mm`。
+	pub first_seal_time: Option<String>,
+	/// 最后封板时间，格式为上海时区 `HH:mm`。
+	pub last_seal_time: Option<String>,
+	/// 换手率，百分数原值。
+	pub turnover_ratio_pct: f64,
+	/// 成交额。
+	pub turnover: f64,
+}
+
+/// [涨停强度与晋级统计](https://fuyao.aicubes.cn/docs/api-reference/limit-up-statistics/)的查询参数。
+#[derive(Debug, Default, Serialize)]
+pub struct LimitUpStatisticsRequest {
+	/// 查询日期，格式为 `yyyy-MM-dd`，范围为最近一年。省略时使用当天或最近交易日。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub date: Option<String>,
+}
+
+/// [涨停强度与晋级统计](https://fuyao.aicubes.cn/docs/api-reference/limit-up-statistics/)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct LimitUpStatisticsResponse {
+	/// 采样时间，单位为 Unix 毫秒。
+	pub timestamp: i64,
+	/// 数据所属交易日。
+	pub trade_date: String,
+	/// 封板率，小数比例。
+	pub seal_rate: Option<f64>,
+	/// 触及涨停后开板的股票家数。
+	pub open_stock_count: i64,
+	/// 封板股票家数。
+	pub limit_up_stock_count: i64,
+	/// 触及涨停的股票家数，用作封板率的分母。
+	pub touched_limit_up_stock_count: i64,
+	/// 页面展示的连板档位。
+	pub page_boards: Vec<LimitUpStatisticsPageBoard>,
+	/// 按实际连板数统计的股票家数。
+	pub exact_boards: Vec<LimitUpStatisticsExactBoard>,
+}
+
+/// 涨停统计中页面展示的连板档位。
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq)]
+#[serde(rename_all = "snake_case")]
+pub enum LimitUpStatisticsBoardLevel {
+	/// 首板。
+	One,
+	/// 二连板。
+	Two,
+	/// 三连板。
+	Three,
+	/// 四连板。
+	Four,
+	/// 五连板及以上。
+	FivePlus,
+}
+
+/// 涨停统计中一个页面档位的记录。
+#[derive(Debug, Deserialize)]
+pub struct LimitUpStatisticsPageBoard {
+	/// 连板档位。
+	pub board_level: LimitUpStatisticsBoardLevel,
+	/// 当前档位的股票家数。
+	pub stock_count: i64,
+	/// 当前档位的晋级率，小数比例。首板返回 `null`。
+	pub promotion_rate: Option<f64>,
+}
+
+/// 涨停统计中一个精确连板数的记录。
+#[derive(Debug, Deserialize)]
+pub struct LimitUpStatisticsExactBoard {
+	/// 实际连板数，至少为 2。
+	pub board_num: i64,
+	/// 恰好达到该连板数的股票家数。
+	pub stock_count: i64,
+}
+
+/// 集合竞价快照的查询阶段。
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum AuctionSnapshotStage {
+	/// 实时阶段。
+	Live,
+	/// 终态。
+	Final,
+}
+
+/// [A 股集合竞价快照](https://fuyao.aicubes.cn/docs/api-reference/auction/#a股集合竞价快照)的查询参数。
+#[derive(Debug, Serialize)]
+pub struct AShareAuctionSnapshotRequest {
+	/// 一个或多个完整 A 股代码，以英文逗号分隔。上限为去重前的 100 个代码。
+	pub thscodes: String,
+	/// 集合竞价阶段，默认查询终态。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub stage: Option<AuctionSnapshotStage>,
+}
+
+/// [A 股集合竞价快照](https://fuyao.aicubes.cn/docs/api-reference/auction/#a股集合竞价快照)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct AShareAuctionSnapshotResponse {
+	/// 响应组装时间，单位为 Unix 毫秒。
+	pub timestamp: i64,
+	/// 服务端返回的集合竞价阶段。
+	pub auction_phase: String,
+	/// 服务端返回的数据状态，例如 `ready` 或 `not_ready`。
+	pub data_status: String,
+	/// 返回的标的数量。
+	pub total: i64,
+	/// 集合竞价快照，按请求顺序去重返回。
+	pub item: Vec<AShareAuctionSnapshotItem>,
+}
+
+/// 单只 A 股的集合竞价快照。
+#[derive(Debug, Deserialize)]
+pub struct AShareAuctionSnapshotItem {
+	/// 完整同花顺代码。
+	pub thscode: String,
+	/// 纯股票代码。
+	pub ticker: String,
+	/// 股票名称。
+	pub name: String,
+	/// 竞价价格。
+	pub auction_price: Option<f64>,
+	/// 竞价涨跌幅，百分数原值。
+	pub auction_pct: Option<f64>,
+	/// 竞价成交量。
+	pub auction_volume: Option<f64>,
+	/// 竞价成交额。
+	pub auction_amount: Option<f64>,
+	/// 竞价未匹配量。
+	pub auction_unmatched: Option<f64>,
+	/// 竞价换手率，百分数原值。
+	pub auction_turnover_pct: Option<f64>,
+	/// 竞价成交量相对昨日成交量的比例，百分数原值。
+	pub auction_yesterday_ratio_pct: Option<f64>,
+	/// 竞价量比。
+	pub auction_volume_ratio: Option<f64>,
+	/// 前收盘价。
+	pub pre_close_price: Option<f64>,
+	/// 开盘价。
+	pub open_price: Option<f64>,
+	/// 最新价。
+	pub last_price: Option<f64>,
+	/// 流通市值。
+	pub float_market_cap: Option<f64>,
+}
+
+/// [短线风向标竞价基准](https://fuyao.aicubes.cn/docs/api-reference/auction/#短线风向标竞价基准)的查询参数。
+#[derive(Debug, Default, Serialize)]
+pub struct AShareAuctionShortTermBenchmarkRequest {
+	/// 查询日期，格式为 `yyyy-MM-dd`，省略或传空字符串时使用上海时区当日。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub date: Option<String>,
+}
+
+/// [短线风向标竞价基准](https://fuyao.aicubes.cn/docs/api-reference/auction/#短线风向标竞价基准)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct AShareAuctionShortTermBenchmarkResponse {
+	/// 响应组装时间，单位为 Unix 毫秒。
+	pub timestamp: i64,
+	/// 最终查询日期，格式为 `yyyy-MM-dd`。
+	pub date: String,
+	/// 最终查询日期在上海时区零点的 Unix 毫秒时间戳。
+	pub date_ms: i64,
+	/// 短线风向标竞价基准明细。
+	pub item: Vec<AShareAuctionShortTermBenchmarkItem>,
+}
+
+/// 一只短线风向标个股的竞价基准。
+#[derive(Debug, Deserialize)]
+pub struct AShareAuctionShortTermBenchmarkItem {
+	/// 完整同花顺代码。
+	pub thscode: String,
+	/// 纯股票代码。
+	pub ticker: String,
+	/// 股票简称。
+	pub name: String,
+	/// 集合竞价涨跌幅，百分数原值。
+	pub auction_pct: f64,
+	/// 短线风向标标签列表。
+	pub tags: Vec<String>,
+}
+
+/// [集合竞价个股机会筛选](https://fuyao.aicubes.cn/docs/api-reference/auction-opportunities/#集合竞价个股机会筛选)的查询参数。
+#[derive(Debug, Default, Serialize)]
+pub struct AuctionStockOpportunitiesRequest {
+	/// 查询日期，格式为 `yyyy-MM-dd`，须属于集合竞价可选交易日期。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub date: Option<String>,
+	/// 英文逗号分隔的机会类型码（`68710` 至 `68727`），省略时查询全部类型。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub warn_types: Option<String>,
+	/// 市场范围。支持 `a_share`、`sh_sz_main`、`sh_a`、`sz_a`、`gem` 和 `star`，默认 `a_share`。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub market: Option<String>,
+	/// 是否排除 ST 股票，默认为 `false`。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub exclude_st: Option<bool>,
+	/// 英文逗号分隔的完整 A 股代码，最多 50 个。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub thscodes: Option<String>,
+	/// 排序字段，支持 `warn_time` 和 `warn_type`，默认 `warn_time`。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub sort_by: Option<String>,
+	/// 排序方向，支持 `asc` 和 `desc`，默认降序。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub sort_order: Option<String>,
+	/// 从 1 开始的页码，默认为 1。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub page: Option<u32>,
+	/// 每页条数，范围为 1 至 20，默认为 20。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub size: Option<u16>,
+}
+
+/// 集合竞价个股机会的数据模式。
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq)]
+#[serde(rename_all = "snake_case")]
+pub enum AuctionStockOpportunitiesMode {
+	/// 实时数据。
+	RealTime,
+	/// 历史数据。
+	History,
+}
+
+/// [集合竞价个股机会筛选](https://fuyao.aicubes.cn/docs/api-reference/auction-opportunities/#集合竞价个股机会筛选)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct AuctionStockOpportunitiesResponse {
+	/// 快照采样时间，单位为 Unix 毫秒。
+	pub timestamp: i64,
+	/// 数据所属交易日。
+	pub trade_date: String,
+	/// 数据模式。
+	pub mode: AuctionStockOpportunitiesMode,
+	/// 当前页的个股机会。
+	pub item: Vec<AuctionStockOpportunitiesItem>,
+	/// 集合竞价个股机会分页信息。
+	pub pagination: AuctionStockOpportunitiesPagination,
+}
+
+/// 集合竞价个股机会分页信息。
+#[derive(Debug, Deserialize)]
+pub struct AuctionStockOpportunitiesPagination {
+	/// 从 1 开始的当前页码。
+	pub page: i64,
+	/// 每页条数。
+	pub size: i64,
+	/// 记录总数，数据源未提供时为 `null`。
+	pub total: Option<i64>,
+	/// 是否还有下一页。
+	pub has_next: bool,
+}
+
+/// 一条集合竞价个股机会。
+#[derive(Debug, Deserialize)]
+pub struct AuctionStockOpportunitiesItem {
+	/// 完整同花顺代码。
+	pub thscode: String,
+	/// 六位股票代码。
+	pub ticker: String,
+	/// 股票名称。
+	pub name: String,
+	/// 原始异动类型码。
+	pub warn_type: String,
+	/// 异动类型名称，未知类型时为 `null`。
+	pub warn_name: Option<String>,
+	/// 异动发生时间，单位为 Unix 毫秒。
+	pub warn_timestamp: i64,
+	/// 匹配价，单位为元。
+	pub bid_price: Option<f64>,
+	/// 竞价涨幅，小数比例。
+	pub bid_change_ratio: Option<f64>,
+	/// 竞价金额，单位为元。
+	pub bid_amount: Option<f64>,
+	/// 昨日成交额，单位为元。
+	pub previous_amount: Option<f64>,
+	/// 竞价量，保留上游返回尺度。
+	pub bid_volume: Option<f64>,
+	/// 昨日成交量，保留上游返回尺度。
+	pub previous_volume: Option<f64>,
+	/// 异动说明原值。
+	pub explain: Option<String>,
+	/// 评级原值。
+	pub grade: Option<String>,
+	/// 关联板块，保留上游 JSON 结构。
+	pub related_block: Option<serde_json::Value>,
+}
+
+/// [集合竞价可选交易日期](https://fuyao.aicubes.cn/docs/api-reference/auction-opportunities/#集合竞价可选交易日期)的空请求。
+#[derive(Debug, Default, Serialize)]
+pub struct AuctionOpportunityDatesRequest {}
+
+/// [集合竞价可选交易日期](https://fuyao.aicubes.cn/docs/api-reference/auction-opportunities/#集合竞价可选交易日期)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct AuctionOpportunityDatesResponse {
+	/// 采样时间，单位为 Unix 毫秒。
+	pub timestamp: i64,
+	/// 数据源更新时间，单位为 Unix 毫秒。
+	pub source_updated_at: Option<i64>,
+	/// 可用交易日期，按日期升序排列。
+	pub dates: Vec<String>,
+	/// 默认历史查询日期。
+	pub latest_date: String,
+}
+
+/// A 股新股发行与申购接口的市场分组。
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AShareIpoCalendarMarket {
+	/// 沪深市场。
+	ShSz,
+	/// 北交所市场。
+	Bj,
+}
+
+/// A 股新股发行与申购接口的发行阶段。
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AShareIpoCalendarStatus {
+	/// 即将申购。
+	Upcoming,
+	/// 可申购。
+	Subscribable,
+	/// 待上市。
+	AwaitingListing,
+}
+
+/// [A 股新股发行与申购](https://fuyao.aicubes.cn/docs/api-reference/a-share-ipo/)的查询参数。
+#[derive(Debug, Serialize)]
+pub struct AShareIpoCalendarListRequest {
+	/// 市场分组。
+	pub market: AShareIpoCalendarMarket,
+	/// 发行阶段。
+	pub status: AShareIpoCalendarStatus,
+}
+
+/// [A 股新股发行与申购](https://fuyao.aicubes.cn/docs/api-reference/a-share-ipo/)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct AShareIpoCalendarListResponse {
+	/// 市场分组。
+	pub market: AShareIpoCalendarMarket,
+	/// 发行阶段。
+	pub status: AShareIpoCalendarStatus,
+	/// 新股发行与申购记录。
+	pub item: Vec<AShareIpoCalendarListItem>,
+}
+
+/// 一只新股的发行与申购记录。
+#[derive(Debug, Deserialize)]
+pub struct AShareIpoCalendarListItem {
+	/// 完整同花顺代码。
+	pub thscode: Option<String>,
+	/// 发行股票的纯代码。
+	pub ticker: String,
+	/// 股票名称。
+	pub name: String,
+	/// 申购代码。
+	pub subscription_code: Option<String>,
+	/// 申购日期。
+	pub subscription_date: Option<String>,
+	/// 上市日期。
+	pub listing_date: Option<String>,
+	/// 发行价，单位为元，未确定时为 `null`。
+	pub issue_price: Option<f64>,
+}
+
+/// [龙虎榜营业部经典战绩](https://fuyao.aicubes.cn/docs/api-reference/dragon-tiger-department/#营业部经典战绩)的查询参数。
+#[derive(Debug, Serialize)]
+pub struct DragonTigerDepartmentClassicRecordRequest {
+	/// 营业部业务标识。
+	pub department_id: String,
+}
+
+/// [龙虎榜营业部经典战绩](https://fuyao.aicubes.cn/docs/api-reference/dragon-tiger-department/#营业部经典战绩)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct DragonTigerDepartmentClassicRecordResponse {
+	/// 查询使用的营业部业务标识。
+	pub department_id: String,
+	/// 营业部名称。
+	pub department_name: Option<String>,
+	/// 组织业务标识。
+	pub organization_id: Option<String>,
+	/// 代表战绩，缺失时为 `null`。
+	pub classic_record: Option<DragonTigerDepartmentClassicRecord>,
+}
+
+/// 龙虎榜营业部的一条代表战绩。
+#[derive(Debug, Deserialize)]
+pub struct DragonTigerDepartmentClassicRecord {
+	/// 完整股票代码。
+	pub thscode: Option<String>,
+	/// 股票名称。
+	pub name: Option<String>,
+	/// 几天几板的原始描述。
+	pub board_pattern: Option<String>,
+}
+
+/// [龙虎榜营业部历史上榜记录](https://fuyao.aicubes.cn/docs/api-reference/dragon-tiger-department/#营业部历史上榜记录)的查询参数。
+#[derive(Debug, Serialize)]
+pub struct DragonTigerDepartmentHistoryRequest {
+	/// 营业部业务标识。
+	pub department_id: String,
+	/// 从 1 开始的页码，默认为 1。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub page: Option<u32>,
+	/// 每页条数，范围为 1 至 30，默认为 30。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub size: Option<u16>,
+	/// 净买入金额档位，单位为元，支持 500 万、3000 万、5000 万或 1 亿。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub min_net_buy_amount: Option<i64>,
+	/// 排序字段，支持 `trade_date`、`change_ratio` 和 `net_buy_amount`，默认 `trade_date`。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub sort_field: Option<String>,
+	/// 排序方向，支持 `asc` 和 `desc`，默认降序。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub sort_dir: Option<String>,
+}
+
+/// [龙虎榜营业部历史上榜记录](https://fuyao.aicubes.cn/docs/api-reference/dragon-tiger-department/#营业部历史上榜记录)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct DragonTigerDepartmentHistoryResponse {
+	/// 当前页的历史上榜记录。
+	pub item: Vec<DragonTigerDepartmentHistoryItem>,
+	/// 历史上榜记录分页信息。
+	pub pagination: DragonTigerDepartmentHistoryPagination,
+}
+
+/// 龙虎榜营业部历史上榜记录分页信息。
+#[derive(Debug, Deserialize)]
+pub struct DragonTigerDepartmentHistoryPagination {
+	/// 从 1 开始的当前页码。
+	pub page: i64,
+	/// 每页条数。
+	pub size: i64,
+	/// 记录总数，数据源未提供时为 `null`。
+	pub total: Option<i64>,
+	/// 是否还有下一页。
+	pub has_next: bool,
+}
+
+/// 龙虎榜营业部的一条历史上榜记录。
+#[derive(Debug, Deserialize)]
+pub struct DragonTigerDepartmentHistoryItem {
+	/// 完整股票代码，保留上游的空字符串或 `null`。
+	pub thscode: Option<String>,
+	/// 股票名称，保留上游的空字符串或 `null`。
+	pub name: Option<String>,
+	/// 上榜交易日。
+	pub trade_date: String,
+	/// 当日涨跌幅，小数比例。
+	pub change_ratio: Option<f64>,
+	/// 净买入金额，单位为元。
+	pub net_buy_amount: Option<f64>,
+	/// 上游榜单区间码。
+	pub rank_type: i64,
+}
+
+/// [个股龙虎榜机构交易详情](https://fuyao.aicubes.cn/docs/api-reference/dragon-tiger-institution/)的查询参数。
+#[derive(Debug, Serialize)]
+pub struct DragonTigerStockInstitutionRequest {
+	/// 单只 A 股的完整同花顺代码。
+	pub thscode: String,
+	/// 查询日期，格式为 `yyyy-MM-dd`，范围为最近一年。省略时使用最近已完成的交易日。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub date: Option<String>,
+	/// 上榜统计区间，支持 1 日或 3 日。省略时返回两类实际记录。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub range_days: Option<u8>,
+}
+
+/// [个股龙虎榜机构交易详情](https://fuyao.aicubes.cn/docs/api-reference/dragon-tiger-institution/)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct DragonTigerStockInstitutionResponse {
+	/// 完整股票代码。
+	pub thscode: String,
+	/// 查询交易日。
+	pub trade_date: String,
+	/// 按上榜统计区间返回的机构交易明细。
+	pub item: Vec<DragonTigerStockInstitutionItem>,
+}
+
+/// 个股龙虎榜中一个上榜区间的机构交易明细。
+#[derive(Debug, Deserialize)]
+pub struct DragonTigerStockInstitutionItem {
+	/// 上榜统计区间的交易日数。
+	pub range_days: i64,
+	/// 区间开始日期。
+	pub start_date: String,
+	/// 区间结束日期。
+	pub end_date: String,
+	/// 机构买入汇总金额，单位为元。
+	pub org_buy_value: Option<f64>,
+	/// 机构卖出汇总金额，单位为元。
+	pub org_sell_value: Option<f64>,
+	/// 机构净买入金额，单位为元。
+	pub org_net_value: Option<f64>,
+	/// 买入机构数。
+	pub org_buy_num: Option<i64>,
+	/// 卖出机构数。
+	pub org_sell_num: Option<i64>,
+	/// 机构净买入比例，小数比例。
+	pub org_net_rate: Option<f64>,
+	/// 买入席位及其营业部名称列表。
+	pub buy_departments: Vec<DragonTigerStockInstitutionDepartment>,
+	/// 卖出席位及其营业部名称列表。
+	pub sell_departments: Vec<DragonTigerStockInstitutionDepartment>,
+}
+
+/// 个股龙虎榜机构交易明细中的席位标识。
+#[derive(Debug, Deserialize)]
+pub struct DragonTigerStockInstitutionDepartment {
+	/// 营业部业务标识。
+	pub department_id: String,
+	/// 营业部名称。
+	pub name: Option<String>,
+}
+
+/// 异动监控的记录范围。
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum AbnormalMonitorState {
+	/// 当前监控。
+	Current,
+	/// 历史监控。
+	History,
+}
+
+/// [异动监控](https://fuyao.aicubes.cn/docs/api-reference/abnormal-monitor/)的查询参数。
+#[derive(Debug, Default, Serialize)]
+pub struct AbnormalMonitorListRequest {
+	/// 监控记录范围，默认查询当前监控。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub state: Option<AbnormalMonitorState>,
+	/// 从 1 开始的页码，默认为 1。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub page: Option<u32>,
+	/// 每页条数，范围为 1 至 30，默认为 30。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub size: Option<u16>,
+}
+
+/// [异动监控](https://fuyao.aicubes.cn/docs/api-reference/abnormal-monitor/)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct AbnormalMonitorListResponse {
+	/// 当前页的监控记录。
+	pub item: Vec<AbnormalMonitorListItem>,
+	/// 监控记录分页信息。
+	pub pagination: AbnormalMonitorListPagination,
+}
+
+/// 异动监控记录分页信息。
+#[derive(Debug, Deserialize)]
+pub struct AbnormalMonitorListPagination {
+	/// 从 1 开始的当前页码。
+	pub page: i64,
+	/// 每页条数。
+	pub size: i64,
+	/// 记录总数，数据源未提供时为 `null`。
+	pub total: Option<i64>,
+	/// 是否还有下一页。
+	pub has_next: bool,
+}
+
+/// 单只股票的一条异动监控记录。
+#[derive(Debug, Deserialize)]
+pub struct AbnormalMonitorListItem {
+	/// 完整股票代码，保留上游的空字符串或 `null`。
+	pub thscode: Option<String>,
+	/// 股票名称，保留上游的空字符串或 `null`。
+	pub name: Option<String>,
+	/// 监控开始日期，单位为 Unix 毫秒。
+	pub start_date_ms: i64,
+	/// 监控结束日期，单位为 Unix 毫秒。
+	pub end_date_ms: Option<i64>,
+	/// 上游监控类型码。
+	pub monitor_type: i64,
+	/// 监控标签，类型 1 和 2 为严重异动，其余类型为重点监控。
+	pub monitor_label: String,
+}
+
+/// [基金经理详情](https://fuyao.aicubes.cn/docs/api-reference/fund-managers/#基金经理详情)的查询参数。
+#[derive(Debug, Serialize)]
+pub struct FundManagersDetailRequest {
+	/// 基金经理 ID。
+	pub manager_id: String,
+}
+
+/// [基金经理详情](https://fuyao.aicubes.cn/docs/api-reference/fund-managers/#基金经理详情)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct FundManagersDetailResponse {
+	/// 响应时间，单位为 Unix 毫秒。
+	pub timestamp: i64,
+	/// 匹配的基金经理详情。
+	pub item: Vec<FundManagersDetailItem>,
+}
+
+/// 基金经理详情的一条记录。
+#[derive(Debug, Deserialize)]
+pub struct FundManagersDetailItem {
+	/// 基金经理 ID。
+	pub manager_id: String,
+	/// 基金经理姓名。
+	pub manager_name: String,
+	/// 性别。
+	pub sex: Option<String>,
+	/// 学历。
+	pub degree: Option<String>,
+	/// 基金公司 ID。
+	pub company_id: Option<String>,
+	/// 基金公司名称。
+	pub company_name: Option<String>,
+	/// 基金经理履历。
+	pub resume: Option<String>,
+	/// 头像链接。
+	pub photo_url: Option<String>,
+	/// 年化收益率，保留上游百分数原值。
+	pub annual_return_pct: Option<f64>,
+	/// 最大收益率，保留上游百分数原值。
+	pub maximum_return_pct: Option<f64>,
+	/// 雷达图对比数据，元素保留上游 JSON 结构。
+	pub radar_comparison: Option<Vec<Value>>,
+}
+
+/// [基金经理从业经历](https://fuyao.aicubes.cn/docs/api-reference/fund-managers/#从业经历)的查询参数。
+#[derive(Debug, Serialize)]
+pub struct FundManagersExperienceRequest {
+	/// 基金经理 ID。
+	pub manager_id: String,
+}
+
+/// [基金经理从业经历](https://fuyao.aicubes.cn/docs/api-reference/fund-managers/#从业经历)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct FundManagersExperienceResponse {
+	/// 响应时间，单位为 Unix 毫秒。
+	pub timestamp: i64,
+	/// 基金经理从业经历。
+	pub item: Vec<FundManagersExperienceItem>,
+}
+
+/// 基金经理从业经历的一条记录。
+#[derive(Debug, Deserialize)]
+pub struct FundManagersExperienceItem {
+	/// 获奖经历，保留上游数组或对象结构。
+	pub awards: Option<Value>,
+	/// 代表性重仓资产，保留上游对象结构。
+	pub heavy_assets: Map<String, Value>,
+	/// 投资与从业经历，保留上游对象结构。
+	pub investment_history: Map<String, Value>,
+}
+
+/// [基金经理投资风格](https://fuyao.aicubes.cn/docs/api-reference/fund-managers/#投资风格)的查询参数。
+#[derive(Debug, Serialize)]
+pub struct FundManagersInvestmentStyleRequest {
+	/// 基金经理 ID。
+	pub manager_id: String,
+}
+
+/// [基金经理投资风格](https://fuyao.aicubes.cn/docs/api-reference/fund-managers/#投资风格)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct FundManagersInvestmentStyleResponse {
+	/// 响应时间，单位为 Unix 毫秒。
+	pub timestamp: i64,
+	/// 基金经理的投资风格记录。
+	pub item: Vec<FundManagersInvestmentStyleItem>,
+}
+
+/// 基金经理投资风格的一条记录。
+#[derive(Debug, Deserialize)]
+pub struct FundManagersInvestmentStyleItem {
+	/// 代表基金的完整同花顺代码。
+	pub representative_fund_thscode: Option<String>,
+	/// 代表基金的纯代码。
+	pub representative_fund_ticker: Option<String>,
+	/// 代表基金名称。
+	pub representative_fund_name: Option<String>,
+	/// 基金经理的投资理念。
+	pub investment_idea: Option<String>,
+	/// 基金经理管理的基金总规模。
+	pub total_fund_scale: Option<f64>,
+	/// 行业偏好，保留上游数组或对象结构。
+	pub industry_preferences: Option<Value>,
+}
+
+/// 基金经理业绩的统计区间。
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum FundManagersPerformanceRange {
+	/// 近一个月（`month`）。
+	Month,
+	/// 近三个月（`tmonth`）。
+	Tmonth,
+	/// 近一年（`year`）。
+	Year,
+	/// 今年以来（`nowyear`）。
+	Nowyear,
+	/// 完整业绩区间（`now`）。
+	Now,
+}
+
+/// [基金经理业绩](https://fuyao.aicubes.cn/docs/api-reference/fund-managers/#基金经理业绩)的查询参数。
+#[derive(Debug, Serialize)]
+pub struct FundManagersPerformanceRequest {
+	/// 基金经理 ID。
+	pub manager_id: String,
+	/// 业绩统计区间。
+	pub range: FundManagersPerformanceRange,
+}
+
+/// [基金经理业绩](https://fuyao.aicubes.cn/docs/api-reference/fund-managers/#基金经理业绩)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct FundManagersPerformanceResponse {
+	/// 响应时间，单位为 Unix 毫秒。
+	pub timestamp: i64,
+	/// 所选区间内的逐日收益记录。
+	pub item: Vec<FundManagersPerformanceItem>,
+}
+
+/// 基金经理业绩的一条记录。
+#[derive(Debug, Deserialize)]
+pub struct FundManagersPerformanceItem {
+	/// 业绩数据日期，单位为 Unix 毫秒。
+	pub date_ms: i64,
+	/// 基金经理收益率，百分数原值。
+	pub manager_return_pct: f64,
+	/// 同类收益率，百分数原值。
+	pub peer_return_pct: f64,
+	/// 基准收益率，百分数原值。
+	pub benchmark_return_pct: f64,
+}
+
+/// [基金历史股票持仓](https://fuyao.aicubes.cn/docs/api-reference/fund-portfolio/#基金历史股票持仓)的查询参数。
+#[derive(Debug, Serialize)]
+pub struct FundPortfolioStockHistoryRequest {
+	/// 带市场后缀的完整基金代码，例如 `510300.SH`。
+	pub thscode: String,
+	/// 报告类型，可通过对应持仓的报告日期接口查询。
+	pub report_type: String,
+	/// 报告截止日期，格式为 `yyyy-MM-dd`。
+	pub end_date: String,
+}
+
+/// [基金历史股票持仓](https://fuyao.aicubes.cn/docs/api-reference/fund-portfolio/#基金历史股票持仓)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct FundPortfolioStockHistoryResponse {
+	/// 响应时间，单位为 Unix 毫秒。
+	pub timestamp: i64,
+	/// 指定报告期的股票持仓。
+	pub item: Vec<FundPortfolioStockHistoryItem>,
+}
+
+/// 基金历史股票持仓的一条记录。
+#[derive(Debug, Deserialize)]
+pub struct FundPortfolioStockHistoryItem {
+	/// 持仓标的的完整同花顺代码。
+	pub thscode: String,
+	/// 持仓标的的纯代码。
+	pub ticker: String,
+	/// 持仓标的名称。
+	pub name: String,
+	/// 资产类型，此接口返回 `stock`。
+	pub asset_type: String,
+	/// 持仓占比，百分数原值。
+	pub hold_ratio: f64,
+	/// 持仓市值。
+	pub market_value: f64,
+	/// 报告期内的增减比例，百分数原值。
+	pub period_increase_pct: f64,
+	/// 持仓排名，前十大为 1 至 10，其余为 `null`。
+	pub rank: Option<i64>,
+	/// 报告类型。
+	pub report_type: String,
+	/// 报告截止日期，单位为 Unix 毫秒。
+	pub end_date_ms: i64,
+}
+
+/// [基金历史债券持仓](https://fuyao.aicubes.cn/docs/api-reference/fund-portfolio/#基金历史债券持仓)的查询参数。
+#[derive(Debug, Serialize)]
+pub struct FundPortfolioBondHistoryRequest {
+	/// 带市场后缀的完整基金代码，例如 `510300.SH`。
+	pub thscode: String,
+	/// 报告类型，可通过对应持仓的报告日期接口查询。
+	pub report_type: String,
+	/// 报告截止日期，格式为 `yyyy-MM-dd`。
+	pub end_date: String,
+}
+
+/// [基金历史债券持仓](https://fuyao.aicubes.cn/docs/api-reference/fund-portfolio/#基金历史债券持仓)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct FundPortfolioBondHistoryResponse {
+	/// 响应时间，单位为 Unix 毫秒。
+	pub timestamp: i64,
+	/// 指定报告期的债券持仓。
+	pub item: Vec<FundPortfolioBondHistoryItem>,
+}
+
+/// 基金历史债券持仓的一条记录。
+#[derive(Debug, Deserialize)]
+pub struct FundPortfolioBondHistoryItem {
+	/// 持仓标的的完整同花顺代码。
+	pub thscode: String,
+	/// 持仓标的的纯代码。
+	pub ticker: String,
+	/// 持仓标的名称。
+	pub name: String,
+	/// 资产类型，此接口返回 `bond`。
+	pub asset_type: String,
+	/// 持仓占比，百分数原值。
+	pub hold_ratio: f64,
+	/// 持仓市值。
+	pub market_value: f64,
+	/// 报告期内的增减比例，百分数原值。
+	pub period_increase_pct: f64,
+	/// 持仓排名，前十大为 1 至 10，其余为 `null`。
+	pub rank: Option<i64>,
+	/// 报告类型。
+	pub report_type: String,
+	/// 报告截止日期，单位为 Unix 毫秒。
+	pub end_date_ms: i64,
+}
+
+/// [基金股票持仓报告日期](https://fuyao.aicubes.cn/docs/api-reference/fund-portfolio/#基金股票持仓报告日期)的查询参数。
+#[derive(Debug, Serialize)]
+pub struct FundPortfolioStockReportDatesRequest {
+	/// 带市场后缀的完整基金代码，例如 `510300.SH`。
+	pub thscode: String,
+	/// 可选的报告类型过滤条件。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub report_type: Option<String>,
+}
+
+/// [基金股票持仓报告日期](https://fuyao.aicubes.cn/docs/api-reference/fund-portfolio/#基金股票持仓报告日期)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct FundPortfolioStockReportDatesResponse {
+	/// 响应时间，单位为 Unix 毫秒。
+	pub timestamp: i64,
+	/// 可查询股票持仓的报告期。
+	pub item: Vec<FundPortfolioStockReportDatesItem>,
+}
+
+/// 基金股票持仓报告日期的一条记录。
+#[derive(Debug, Deserialize)]
+pub struct FundPortfolioStockReportDatesItem {
+	/// 报告类型代码。
+	pub report_type: String,
+	/// 报告类型的中文名称。
+	pub report_type_name: String,
+	/// 报告期开始日期，单位为 Unix 毫秒。
+	pub start_date_ms: i64,
+	/// 报告期结束日期，单位为 Unix 毫秒。
+	pub end_date_ms: i64,
+}
+
+/// [基金债券持仓报告日期](https://fuyao.aicubes.cn/docs/api-reference/fund-portfolio/#基金债券持仓报告日期)的查询参数。
+#[derive(Debug, Serialize)]
+pub struct FundPortfolioBondReportDatesRequest {
+	/// 带市场后缀的完整基金代码，例如 `510300.SH`。
+	pub thscode: String,
+	/// 可选的报告类型过滤条件。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub report_type: Option<String>,
+}
+
+/// [基金债券持仓报告日期](https://fuyao.aicubes.cn/docs/api-reference/fund-portfolio/#基金债券持仓报告日期)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct FundPortfolioBondReportDatesResponse {
+	/// 响应时间，单位为 Unix 毫秒。
+	pub timestamp: i64,
+	/// 可查询债券持仓的报告期。
+	pub item: Vec<FundPortfolioBondReportDatesItem>,
+}
+
+/// 基金债券持仓报告日期的一条记录。
+#[derive(Debug, Deserialize)]
+pub struct FundPortfolioBondReportDatesItem {
+	/// 报告类型代码。
+	pub report_type: String,
+	/// 报告类型的中文名称。
+	pub report_type_name: String,
+	/// 报告期开始日期，单位为 Unix 毫秒。
+	pub start_date_ms: i64,
+	/// 报告期结束日期，单位为 Unix 毫秒。
+	pub end_date_ms: i64,
+}
+
+/// [基金资产配置](https://fuyao.aicubes.cn/docs/api-reference/fund-portfolio/#基金资产配置)的查询参数。
+#[derive(Debug, Serialize)]
+pub struct FundPortfolioAssetAllocationRequest {
+	/// 带市场后缀的完整基金代码，例如 `510300.SH`。
+	pub thscode: String,
+}
+
+/// [基金资产配置](https://fuyao.aicubes.cn/docs/api-reference/fund-portfolio/#基金资产配置)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct FundPortfolioAssetAllocationResponse {
+	/// 响应时间，单位为 Unix 毫秒。
+	pub timestamp: i64,
+	/// 基金各报告期的资产配置。
+	pub item: Vec<FundPortfolioAssetAllocationItem>,
+}
+
+/// 基金资产配置的一条记录。
+#[derive(Debug, Deserialize)]
+pub struct FundPortfolioAssetAllocationItem {
+	/// 报告日期，单位为 Unix 毫秒。
+	pub report_date_ms: i64,
+	/// 股票资产占比，百分数原值。
+	pub stock_ratio_pct: f64,
+	/// 债券资产占比，百分数原值。
+	pub bond_ratio_pct: f64,
+	/// 存款占比，百分数原值。
+	pub deposit_ratio_pct: f64,
+	/// 其他资产占比，百分数原值。
+	pub other_ratio_pct: f64,
+}
+
+/// [基金行业配置](https://fuyao.aicubes.cn/docs/api-reference/fund-portfolio/#基金行业配置)的查询参数。
+#[derive(Debug, Serialize)]
+pub struct FundPortfolioIndustryAllocationRequest {
+	/// 带市场后缀的完整基金代码，例如 `510300.SH`。
+	pub thscode: String,
+}
+
+/// [基金行业配置](https://fuyao.aicubes.cn/docs/api-reference/fund-portfolio/#基金行业配置)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct FundPortfolioIndustryAllocationResponse {
+	/// 响应时间，单位为 Unix 毫秒。
+	pub timestamp: i64,
+	/// 按报告期和行业列出的配置比例。
+	pub item: Vec<FundPortfolioIndustryAllocationItem>,
+}
+
+/// 基金行业配置的一条记录。
+#[derive(Debug, Deserialize)]
+pub struct FundPortfolioIndustryAllocationItem {
+	/// 配置数据所属报告期。
+	pub report_period: String,
+	/// 行业名称。
+	pub industry_name: String,
+	/// 对应行业的配置比例，百分数原值。
+	pub ratio_pct: f64,
+}
+
+/// [基金财务指标](https://fuyao.aicubes.cn/docs/api-reference/fund-financials/#基金财务指标)的查询参数。
+#[derive(Debug, Serialize)]
+pub struct FundFinancialsIndicatorsRequest {
+	/// 带市场后缀的完整基金代码，例如 `510300.SH`。
+	pub thscode: String,
+}
+
+/// [基金财务指标](https://fuyao.aicubes.cn/docs/api-reference/fund-financials/#基金财务指标)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct FundFinancialsIndicatorsResponse {
+	/// 响应时间，单位为 Unix 毫秒。
+	pub timestamp: i64,
+	/// 各报告期的财务指标。
+	pub item: Vec<FundFinancialsIndicatorsItem>,
+}
+
+/// 基金财务指标的一条记录。
+#[derive(Debug, Deserialize)]
+pub struct FundFinancialsIndicatorsItem {
+	/// 报告期开始日期，单位为 Unix 毫秒。
+	pub start_date_ms: i64,
+	/// 报告期结束日期，单位为 Unix 毫秒。
+	pub end_date_ms: i64,
+	/// 报告发布日期，单位为 Unix 毫秒。
+	pub publish_date_ms: i64,
+	/// 可分配利润。
+	pub distribution_profit: Option<f64>,
+	/// 本期利润。
+	pub current_profit: Option<f64>,
+	/// 本期收入。
+	pub current_income: Option<f64>,
+	/// 每份可分配利润。
+	pub distribution_share_profit: Option<f64>,
+	/// 平均净值利润率。
+	pub average_nav_profit_margin: Option<f64>,
+	/// 平均每份基金的本期利润。
+	pub average_share_current_profit: Option<f64>,
+	/// 单位净值。
+	pub share_nav: Option<f64>,
+	/// 累计单位净值。
+	pub sum_share_nav: Option<f64>,
+	/// 基金资产净值。
+	pub asset_nav: Option<f64>,
+	/// 累计净值增长率。
+	pub sum_nav_rate: Option<f64>,
+	/// 净值增长率。
+	pub nav_rate: Option<f64>,
+}
+
+/// [基金利润表](https://fuyao.aicubes.cn/docs/api-reference/fund-financials/#基金利润表)的查询参数。
+#[derive(Debug, Serialize)]
+pub struct FundFinancialsIncomeStatementsRequest {
+	/// 带市场后缀的完整基金代码，例如 `510300.SH`。
+	pub thscode: String,
+}
+
+/// [基金利润表](https://fuyao.aicubes.cn/docs/api-reference/fund-financials/#基金利润表)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct FundFinancialsIncomeStatementsResponse {
+	/// 响应时间，单位为 Unix 毫秒。
+	pub timestamp: i64,
+	/// 各报告期的利润表。
+	pub item: Vec<FundFinancialsIncomeStatementsItem>,
+}
+
+/// 基金利润表的一条记录。
+#[derive(Debug, Deserialize)]
+pub struct FundFinancialsIncomeStatementsItem {
+	/// 报告期开始日期，单位为 Unix 毫秒。
+	pub start_date_ms: i64,
+	/// 报告期结束日期，单位为 Unix 毫秒。
+	pub end_date_ms: i64,
+	/// 报告发布日期，单位为 Unix 毫秒。
+	pub publish_date_ms: i64,
+	/// 收入。
+	pub income: Option<f64>,
+	/// 收入合计。
+	pub total_income: Option<f64>,
+	/// 投资收益。
+	pub investment_income: Option<f64>,
+	/// 股票投资收益。
+	pub stock_investment_income: Option<f64>,
+	/// 债券投资收益。
+	pub bond_investment_income: Option<f64>,
+	/// 基金投资收益。
+	pub fund_investment_income: Option<f64>,
+	/// 股利收入。
+	pub dividend_income: Option<f64>,
+	/// 利息收入。
+	pub interest_income: Option<f64>,
+	/// 公允价值变动收益。
+	pub fair_value_income: Option<f64>,
+	/// 汇兑收益。
+	pub exchange_income: Option<f64>,
+	/// 其他收入。
+	pub other_income: Option<f64>,
+	/// 费用。
+	pub fee: Option<f64>,
+	/// 费用合计。
+	pub total_fee: Option<f64>,
+	/// 管理人报酬。
+	pub manager_reward: Option<f64>,
+	/// 托管费。
+	pub custodian_fee: Option<f64>,
+	/// 交易成本。
+	pub transaction_cost: Option<f64>,
+	/// 税费。
+	pub tax_surcharge: Option<f64>,
+	/// 利润总额。
+	pub total_profit: Option<f64>,
+	/// 净利润。
+	pub net_profit: Option<f64>,
+}
+
+/// [基金资产负债表](https://fuyao.aicubes.cn/docs/api-reference/fund-financials/#基金资产负债表)的查询参数。
+#[derive(Debug, Serialize)]
+pub struct FundFinancialsBalanceSheetsRequest {
+	/// 带市场后缀的完整基金代码，例如 `510300.SH`。
+	pub thscode: String,
+}
+
+/// [基金资产负债表](https://fuyao.aicubes.cn/docs/api-reference/fund-financials/#基金资产负债表)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct FundFinancialsBalanceSheetsResponse {
+	/// 响应时间，单位为 Unix 毫秒。
+	pub timestamp: i64,
+	/// 各报告期的资产负债表。
+	pub item: Vec<FundFinancialsBalanceSheetsItem>,
+}
+
+/// 基金资产负债表的一条记录。
+#[derive(Debug, Deserialize)]
+pub struct FundFinancialsBalanceSheetsItem {
+	/// 报告期开始日期，单位为 Unix 毫秒。
+	pub start_date_ms: i64,
+	/// 报告期结束日期，单位为 Unix 毫秒。
+	pub end_date_ms: i64,
+	/// 报告发布日期，单位为 Unix 毫秒。
+	pub publish_date_ms: i64,
+	/// 资产合计。
+	pub total_assets: Option<f64>,
+	/// 银行存款。
+	pub bank_deposit: Option<f64>,
+	/// 基金投资。
+	pub fund_investment: Option<f64>,
+	/// 股票投资。
+	pub stock_investment: Option<f64>,
+	/// 债券投资。
+	pub bond_investment: Option<f64>,
+	/// 交易性金融资产。
+	pub transactional_financial_assets: Option<f64>,
+	/// 其他资产。
+	pub other_assets: Option<f64>,
+	/// 负债合计。
+	pub total_liability: Option<f64>,
+	/// 其他负债。
+	pub other_liability: Option<f64>,
+	/// 所有者权益合计。
+	pub owner_total_equity: Option<f64>,
+	/// 未分配利润。
+	pub undistributed_profit: Option<f64>,
+	/// 负债和所有者权益合计。
+	pub liability_and_owner_equity: Option<f64>,
+}
+
+/// [基金最新净值快照](https://fuyao.aicubes.cn/docs/api-reference/fund-performance/#基金最新净值快照)的查询参数。
+#[derive(Debug, Serialize)]
+pub struct FundPerformanceNavSnapshotRequest {
+	/// 1 至 20 个带市场后缀的基金代码，以英文逗号分隔。
+	pub thscodes: String,
+}
+
+/// [基金最新净值快照](https://fuyao.aicubes.cn/docs/api-reference/fund-performance/#基金最新净值快照)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct FundPerformanceNavSnapshotResponse {
+	/// 各基金的最新净值快照。
+	pub item: Vec<FundPerformanceNavSnapshotItem>,
+}
+
+/// 基金最新净值快照的一条记录。
+#[derive(Debug, Deserialize)]
+pub struct FundPerformanceNavSnapshotItem {
+	/// 带市场后缀的完整基金代码。
+	pub thscode: String,
+	/// 最新单位净值，保留四位小数，缺失时省略。
+	pub unit_nav: Option<f64>,
+	/// 最新复权净值，保留四位小数，缺失时省略。
+	pub adj_nav: Option<f64>,
+}
+
+/// [基金历史业绩指标](https://fuyao.aicubes.cn/docs/api-reference/fund-performance/#基金历史业绩指标)的查询参数。
+#[derive(Debug, Serialize)]
+pub struct FundPerformanceIndicatorsHistoricalRequest {
+	/// 带市场后缀的完整基金代码，例如 `510300.SH`。
+	pub thscode: String,
+	/// 查询开始时间，单位为 Unix 毫秒。
+	pub start: i64,
+	/// 查询结束时间，单位为 Unix 毫秒。
+	pub end: i64,
+}
+
+/// [基金历史业绩指标](https://fuyao.aicubes.cn/docs/api-reference/fund-performance/#基金历史业绩指标)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct FundPerformanceIndicatorsHistoricalResponse {
+	/// 上游数据时间，单位为 Unix 毫秒。
+	pub timestamp: i64,
+	/// 查询区间内的日频指标记录。
+	pub item: Vec<FundPerformanceIndicatorsHistoricalItem>,
+}
+
+/// 基金历史业绩指标的一条记录。
+#[derive(Debug, Deserialize)]
+pub struct FundPerformanceIndicatorsHistoricalItem {
+	/// 指标日期，单位为 Unix 毫秒。
+	pub date_ms: i64,
+	/// 净值波动指标（RSI）。
+	pub rsi_pct: f64,
+	/// 趋势强弱指标（唐奇安通道）。
+	pub donchian_channel: f64,
+	/// 跟踪指数滚动市盈率（PE TTM）的近五年估值分位。
+	pub track_index_pe_ttm_five_year_percentile: f64,
+}
+
+/// [基金最大回撤](https://fuyao.aicubes.cn/docs/api-reference/fund-performance/#基金最大回撤)的查询参数。
+#[derive(Debug, Serialize)]
+pub struct FundPerformanceDrawdownsRequest {
+	/// 单只基金的完整代码，与 `thscodes` 二选一。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub thscode: Option<String>,
+	/// 1 至 20 个完整基金代码，以英文逗号分隔，与 `thscode` 二选一。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub thscodes: Option<String>,
+}
+
+/// [基金最大回撤](https://fuyao.aicubes.cn/docs/api-reference/fund-performance/#基金最大回撤)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct FundPerformanceDrawdownsResponse {
+	/// 响应时间，单位为 Unix 毫秒。
+	pub timestamp: i64,
+	/// 各基金在不同区间的最大回撤。
+	pub item: Vec<FundPerformanceDrawdownsItem>,
+}
+
+/// 基金最大回撤的一条记录。
+#[derive(Debug, Deserialize)]
+pub struct FundPerformanceDrawdownsItem {
+	/// 带市场后缀的完整基金代码。
+	pub thscode: String,
+	/// 基金纯代码。
+	pub ticker: String,
+	/// 近一周最大回撤，非负百分数原值。
+	pub week: Option<f64>,
+	/// 近一个月最大回撤，非负百分数原值。
+	pub month: Option<f64>,
+	/// 近三个月最大回撤，非负百分数原值。
+	pub tmonth: Option<f64>,
+	/// 近半年最大回撤，非负百分数原值。
+	pub hyear: Option<f64>,
+	/// 近一年最大回撤，非负百分数原值。
+	pub year: Option<f64>,
+	/// 近两年最大回撤，非负百分数原值。
+	pub twoyear: Option<f64>,
+	/// 近三年最大回撤，非负百分数原值。
+	pub tyear: Option<f64>,
+	/// 近五年最大回撤，非负百分数原值。
+	pub fyear: Option<f64>,
+	/// 今年以来最大回撤，非负百分数原值。
+	pub nowyear: Option<f64>,
+	/// 成立以来最大回撤，非负百分数原值。
+	pub now: Option<f64>,
+}
+
+/// [QDII 额度汇总](https://fuyao.aicubes.cn/docs/api-reference/fund-quota/#qdii额度汇总)的查询参数。
+#[derive(Debug, Serialize)]
+pub struct FundQuotaSummaryRequest {
+	/// 分类数组的 JSON 字符串，例如 `["nazhi100"]`。支持 `nazhi100`、`meigukeji`、`biaopu`、`yatai` 和 `ouzhou`。
+	pub tab: String,
+}
+
+/// [QDII 额度汇总](https://fuyao.aicubes.cn/docs/api-reference/fund-quota/#qdii额度汇总)的响应数据。
+#[derive(Debug, Deserialize)]
+#[serde(transparent)]
+pub struct FundQuotaSummaryResponse {
+	/// 各分类的 QDII 额度汇总。
+	pub item: Vec<FundQuotaSummaryItem>,
+}
+
+/// QDII 额度汇总的一条记录。
+#[derive(Debug, Deserialize)]
+pub struct FundQuotaSummaryItem {
+	/// 分类名称。
+	pub name: String,
+	/// 无额度限制的基金数，保留上游字符串。
+	pub unlimited: String,
+	/// 限额合计，保留上游字符串。
+	pub total_limit: String,
+	/// 基金总数，保留上游字符串。
+	pub total: String,
+	/// 可购基金数，保留上游字符串。
+	pub buy: String,
+}
+
+/// [QDII 额度列表](https://fuyao.aicubes.cn/docs/api-reference/fund-quota/#qdii额度列表)的查询参数。
+#[derive(Debug, Serialize)]
+pub struct FundQuotaListRequest {
+	/// 分类数组的 JSON 字符串，例如 `["remen"]`。支持 `remen`、`meiguo`、`yatai` 和 `ouzhou`。
+	pub tab: String,
+	/// 可购状态过滤，省略时服务端不会向上游传入默认值。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub buy: Option<bool>,
+}
+
+/// [QDII 额度列表](https://fuyao.aicubes.cn/docs/api-reference/fund-quota/#qdii额度列表)的响应数据。
+#[derive(Debug, Deserialize)]
+#[serde(transparent)]
+pub struct FundQuotaListResponse {
+	/// 各分类的 QDII 额度列表。
+	pub item: Vec<FundQuotaListItem>,
+}
+
+/// QDII 额度列表的一条记录。
+#[derive(Debug, Deserialize)]
+pub struct FundQuotaListItem {
+	/// 分类名称。
+	pub name: String,
+	/// 当前分类的子分类。
+	pub sub_tab: Vec<FundQuotaListSubTab>,
+}
+
+/// QDII 额度列表的一个子分类。
+#[derive(Debug, Deserialize)]
+pub struct FundQuotaListSubTab {
+	/// 子分类名称。
+	pub name: String,
+	/// 当前子分类下的基金列表。
+	pub fund_list: Vec<FundQuotaListFund>,
+}
+
+/// QDII 额度列表中单只基金的额度信息。
+#[derive(Debug, Deserialize)]
+pub struct FundQuotaListFund {
+	/// 带市场后缀的完整基金代码。
+	pub thscode: String,
+	/// 基金名称。
+	pub fund_name: String,
+	/// 基金额度，`null` 表示无限额。
+	pub quota: Option<String>,
+	/// 近一年收益率，保留上游字符串。
+	pub year: Option<String>,
+	/// 共享该基金额度的份额类别。
+	pub classify: Option<Vec<String>>,
+}
+
+/// [基金在线回测](https://fuyao.aicubes.cn/docs/api-reference/fund-backtest/#基金在线回测)的查询参数。
+#[derive(Debug, Serialize)]
+pub struct FundBacktestResultRequest {
+	/// 带市场后缀的完整基金代码，例如 `510300.SH`。
+	pub thscode: String,
+	/// 买入条件的 JSON 字符串，顶层为对象或数组。
+	pub buy_conditions: String,
+	/// 卖出条件的 JSON 字符串，顶层为对象或数组。
+	pub sell_conditions: String,
+	/// 上游接受的买入频率，例如 `WEEKLY`。
+	pub buy_frequency_type: String,
+	/// 最大买入次数。
+	pub max_buy_times: u32,
+	/// 每次买入金额。
+	pub per_buy_amount: f64,
+}
+
+/// [基金在线回测](https://fuyao.aicubes.cn/docs/api-reference/fund-backtest/#基金在线回测)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct FundBacktestResultResponse {
+	/// 回测开始日期。
+	pub start_date: String,
+	/// 回测结束日期。
+	pub end_date: String,
+	/// 回测收益与风险指标。
+	pub metrics: FundBacktestResultMetrics,
+	/// 交易总次数。
+	pub trade_count: i64,
+	/// 回测交易记录。
+	pub trades: Vec<FundBacktestResultTrade>,
+	/// 收益曲线点集合，保留上游数组或对象结构。
+	pub curve_points: Value,
+}
+
+/// 基金回测的收益与风险指标。
+#[derive(Debug, Deserialize)]
+pub struct FundBacktestResultMetrics {
+	/// 策略收益。
+	pub strategy_return: f64,
+	/// 基金收益。
+	pub fund_return: f64,
+	/// 策略相对基金的超额收益。
+	pub excess_return: f64,
+	/// 回测交易的胜率。
+	pub win_rate: f64,
+	/// 回测区间内的最大回撤。
+	pub max_drawdown: f64,
+}
+
+/// 基金回测中的一笔交易。
+#[derive(Debug, Deserialize)]
+pub struct FundBacktestResultTrade {
+	/// 交易日期。
+	pub trade_date: String,
+	/// 交易类型，例如 `BUY`。
+	#[serde(rename = "type")]
+	pub trade_type: String,
+	/// 交易价格。
+	pub price: f64,
+	/// 交易金额。
+	pub amount: f64,
+	/// 交易份额。
+	pub shares: f64,
+	/// 本笔交易收益。
+	pub profit: Option<f64>,
+}
+
+/// [基金回测可用指标](https://fuyao.aicubes.cn/docs/api-reference/fund-backtest/#基金回测可用指标)的空请求。
+#[derive(Debug, Default, Serialize)]
+pub struct FundBacktestIndicatorsRequest {}
+
+/// [基金回测可用指标](https://fuyao.aicubes.cn/docs/api-reference/fund-backtest/#基金回测可用指标)的响应数据。
+#[derive(Debug, Deserialize)]
+#[serde(transparent)]
+pub struct FundBacktestIndicatorsResponse {
+	/// 回测可用指标列表。
+	pub item: Vec<FundBacktestIndicatorsItem>,
+}
+
+/// 基金回测可用指标的一条记录。
+#[derive(Debug, Deserialize)]
+pub struct FundBacktestIndicatorsItem {
+	/// 指标标识。
+	pub id: i64,
+	/// 指标名称。
+	pub indicator_name: String,
+	/// 指标编码。
+	pub indicator_code: String,
+	/// 上游定义的指标类型码。
+	#[serde(rename = "type")]
+	pub indicator_type: i64,
+	/// 上游定义的指标值类型码。
+	pub value_kind: i64,
+	/// 上游支持的条件操作符。
+	pub support_operation: String,
+	/// 指标单位。
+	pub unit: Option<String>,
+	/// 指标说明。
+	pub description: Option<String>,
+	/// 上游定义的状态规则。
+	pub state_rules: Option<String>,
+	/// 上游记录创建时间，格式为 ISO 本地日期时间。
+	pub create_time: String,
+	/// 上游记录更新时间，格式为 ISO 本地日期时间。
+	pub update_time: String,
+}
+
+/// [基金公司详情](https://fuyao.aicubes.cn/docs/api-reference/fund-company/)的查询参数。
+#[derive(Debug, Serialize)]
+pub struct FundCompaniesDetailRequest {
+	/// 基金公司 ID，可通过基金基本资料中的 `company_id` 获取。
+	pub company_id: String,
+}
+
+/// [基金公司详情](https://fuyao.aicubes.cn/docs/api-reference/fund-company/)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct FundCompaniesDetailResponse {
+	/// 响应时间，单位为 Unix 毫秒。
+	pub timestamp: i64,
+	/// 匹配的基金公司详情。
+	pub item: Vec<FundCompaniesDetailItem>,
+}
+
+/// 基金公司详情的一条记录。
+#[derive(Debug, Deserialize)]
+pub struct FundCompaniesDetailItem {
+	/// 基金公司 ID。
+	pub company_id: String,
+	/// 基金公司名称。
+	pub company_name: String,
+	/// 基金公司类型。
+	pub company_type: String,
+	/// 基金公司成立日期，单位为 Unix 毫秒。
+	pub established_date_ms: i64,
+	/// 旗下基金数量。
+	pub fund_count: i64,
+	/// 基金公司管理规模。
+	pub scale: f64,
+}
+
+/// [基金分红记录](https://fuyao.aicubes.cn/docs/api-reference/fund-corporate-actions/)的查询参数。
+#[derive(Debug, Serialize)]
+pub struct FundCorporateActionsDividendsRequest {
+	/// 带市场后缀的完整基金代码，例如 `510300.SH`。
+	pub thscode: String,
+}
+
+/// [基金分红记录](https://fuyao.aicubes.cn/docs/api-reference/fund-corporate-actions/)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct FundCorporateActionsDividendsResponse {
+	/// 响应时间，单位为 Unix 毫秒。
+	pub timestamp: i64,
+	/// 返回的分红记录总数。
+	pub dividend_count: i64,
+	/// 服务端返回的累计分红汇总值。
+	pub dividend_total: f64,
+	/// 基金历次分红明细。
+	pub item: Vec<FundCorporateActionsDividendsItem>,
+}
+
+/// 基金分红记录的一条记录。
+#[derive(Debug, Deserialize)]
+pub struct FundCorporateActionsDividendsItem {
+	/// 每 10 份基金的税前现金分红。
+	pub per_ten_cash_before_tax: f64,
+	/// 每 10 份基金的税后现金分红。
+	pub per_ten_cash_after_tax: f64,
+	/// 分红进度。
+	pub progress: String,
+	/// 公告发布日期，单位为 Unix 毫秒。
+	pub publish_date_ms: i64,
+	/// 权益登记日，单位为 Unix 毫秒。
+	pub registration_date_ms: i64,
+	/// 除息日，单位为 Unix 毫秒。
+	pub ex_dividend_date_ms: i64,
+	/// 派息日，单位为 Unix 毫秒。
+	pub payment_date_ms: i64,
+	/// 红利再投资日，单位为 Unix 毫秒。
+	pub reinvestment_date_ms: i64,
+	/// 收益基准日，单位为 Unix 毫秒。
+	pub profit_base_date_ms: i64,
+	/// 上游返回的分红相关日期，单位为 Unix 毫秒。
+	pub in_dividend_date_ms: i64,
+}
+
+/// [基金诊断详情](https://fuyao.aicubes.cn/docs/api-reference/fund-diagnostics/)的查询参数。
+#[derive(Debug, Serialize)]
+pub struct FundDiagnosticsDetailRequest {
+	/// 带市场后缀的完整基金代码，例如 `510300.SH`。
+	pub thscode: String,
+}
+
+/// [基金诊断详情](https://fuyao.aicubes.cn/docs/api-reference/fund-diagnostics/)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct FundDiagnosticsDetailResponse {
+	/// 响应时间，单位为 Unix 毫秒。
+	pub timestamp: i64,
+	/// 基金诊断详情。
+	pub item: Vec<FundDiagnosticsDetailItem>,
+}
+
+/// 基金诊断详情的一条记录。
+#[derive(Debug, Deserialize)]
+pub struct FundDiagnosticsDetailItem {
+	/// 带市场后缀的完整基金代码。
+	pub thscode: String,
+	/// 基金纯代码。
+	pub ticker: String,
+	/// 基金类型。
+	pub fund_type: String,
+	/// 同类基金的比较分组代码。
+	pub peer_code: String,
+	/// 本基金的诊断维度，保留上游对象结构。
+	pub dimensions: Map<String, Value>,
+	/// 同类基金的诊断维度，保留上游对象结构。
+	pub peer_dimensions: Map<String, Value>,
+	/// 诊断概率数据，保留上游对象结构。
+	pub probabilities: Map<String, Value>,
+	/// 诊断区间数据，保留上游对象结构。
+	pub ranges: Map<String, Value>,
+	/// 本基金的韧性数据，保留上游对象结构。
+	pub resilience: Map<String, Value>,
+	/// 同类基金的韧性数据，保留上游对象结构。
+	pub peer_resilience: Map<String, Value>,
+}
+
+/// [基金前十大持有人](https://fuyao.aicubes.cn/docs/api-reference/fund-holders/#基金前十大持有人)的查询参数。
+#[derive(Debug, Serialize)]
+pub struct FundHoldersTopRequest {
+	/// 带市场后缀的完整基金代码，例如 `510300.SH`。
+	pub thscode: String,
+	/// 返回条数上限，最大为 10。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub limit: Option<u8>,
+}
+
+/// [基金前十大持有人](https://fuyao.aicubes.cn/docs/api-reference/fund-holders/#基金前十大持有人)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct FundHoldersTopResponse {
+	/// 响应时间，单位为 Unix 毫秒。
+	pub timestamp: i64,
+	/// 服务端实际采用的条数上限。
+	pub limit: i64,
+	/// 基金前十大持有人明细。
+	pub item: Vec<FundHoldersTopItem>,
+}
+
+/// 基金前十大持有人的一条记录。
+#[derive(Debug, Deserialize)]
+pub struct FundHoldersTopItem {
+	/// 基金持有人 ID。
+	pub holder_id: String,
+	/// 持有人代码。
+	pub holder_code: String,
+	/// 持有人名称。
+	pub holder_name: String,
+	/// 持有人类型。
+	pub holder_type: String,
+	/// 持有人排名。
+	pub rank: i64,
+	/// 持有份额。
+	pub hold_share: f64,
+	/// 持有比例，百分数原值。
+	pub hold_rate_pct: f64,
+	/// 报告日期，单位为 Unix 毫秒。
+	pub report_date_ms: i64,
+	/// 发布日期，单位为 Unix 毫秒。
+	pub publish_date_ms: i64,
+}
+
+/// [基金资讯列表](https://fuyao.aicubes.cn/docs/api-reference/fund-news/)的查询参数。
+#[derive(Debug, Serialize)]
+pub struct FundNewsArticleListRequest {
+	/// 带市场后缀的完整基金代码，例如 `510300.SH`。
+	pub thscode: String,
+	/// 每页返回条数，省略时使用服务端默认值。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub limit: Option<u32>,
+	/// 不透明的分页游标，继续翻页时原样传入上一页返回的 `offset`。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub offset: Option<String>,
+}
+
+/// [基金资讯列表](https://fuyao.aicubes.cn/docs/api-reference/fund-news/)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct FundNewsArticleListResponse {
+	/// 响应时间，单位为 Unix 毫秒。
+	pub timestamp: i64,
+	/// 本页返回条数上限。
+	pub limit: i64,
+	/// 下一页游标，继续翻页时原样回传。
+	pub offset: Option<String>,
+	/// 是否还有下一页。
+	pub has_more: bool,
+	/// 当前页的基金资讯明细。
+	pub item: Vec<FundNewsArticleListItem>,
+}
+
+/// 基金资讯列表的一条记录。
+#[derive(Debug, Deserialize)]
+pub struct FundNewsArticleListItem {
+	/// 基金资讯 ID。
+	pub id: String,
+	/// 资讯内容类型。
+	pub content_type: String,
+	/// 标题。
+	pub title: String,
+	/// 摘要。
+	pub summary: String,
+	/// 内容来源。
+	pub source: String,
+	/// 作者。
+	pub author: String,
+	/// 资讯链接。
+	pub url: Option<String>,
+	/// 配图链接。
+	pub image_url: Option<String>,
+	/// 发布时间，单位为 Unix 毫秒。
+	pub publish_time_ms: i64,
+	/// 是否置顶。
+	pub top: bool,
+}
+
+/// 基金募集列表支持的募集状态。
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum FundOfferingsSubscribe {
+	/// 当前正在募集。
+	Active,
+	/// 即将募集。
+	Upcoming,
+}
+
+/// [基金募集列表](https://fuyao.aicubes.cn/docs/api-reference/fund-offerings/)的查询参数。
+#[derive(Debug, Serialize)]
+pub struct FundOfferingsListRequest {
+	/// 要查询的募集状态。
+	pub subscribe: FundOfferingsSubscribe,
+}
+
+/// [基金募集列表](https://fuyao.aicubes.cn/docs/api-reference/fund-offerings/)的响应数据。
+#[derive(Debug, Deserialize)]
+pub struct FundOfferingsListResponse {
+	/// 响应时间，单位为 Unix 毫秒。
+	pub timestamp: i64,
+	/// 符合所选募集状态的基金。
+	pub item: Vec<FundOfferingsListItem>,
+}
+
+/// 基金募集列表的一条记录。
+#[derive(Debug, Deserialize)]
+pub struct FundOfferingsListItem {
+	/// 带市场后缀的完整基金代码。
+	pub thscode: String,
+	/// 基金纯代码。
+	pub ticker: String,
+	/// 募集开始时间，单位为 Unix 毫秒。
+	pub subscription_start_ms: i64,
+	/// 募集结束时间，单位为 Unix 毫秒。
+	pub subscription_end_ms: i64,
+}
 #[cfg(test)]
 mod tests {
 	use super::{
 		ASharePricesHistoricalRequest, ASharePricesHistoricalResponse, ASharePricesSnapshotRequest,
 		DragonTigerBoardType, DragonTigerListRequest, DragonTigerListResponse,
 		FinancialIndicatorsResponse, FinancialPeriod, FinancialStatementsRequest,
-		FinancialStatementsResponse, IncomeStatementItem, IndexPricesHistoricalResponse,
-		LimitUpLadderResponse, LimitUpPoolRequest, LimitUpSortField, MarketDumpDownloadUrlResponse,
-		PriceAdjust, PriceInterval, PricesSnapshotResponse, SortDirection, ThsIndexListRequest,
-		ThsIndexTag, TickerAssetType, TickerListRequest, TickerSearchRequest, TickerSearchResponse,
-		TradingDaysResponse,
+		FinancialStatementsResponse, FundPerformanceDrawdownsResponse,
+		FundPerformanceNavSnapshotResponse, FundQuotaListResponse, IncomeStatementItem,
+		IndexPricesHistoricalResponse, LimitUpLadderResponse, LimitUpPoolRequest, LimitUpSortField,
+		MarketDumpDownloadUrlResponse, PriceAdjust, PriceInterval, PricesSnapshotResponse,
+		SortDirection, ThsIndexListRequest, ThsIndexTag, TickerAssetType, TickerListRequest,
+		TickerSearchRequest, TickerSearchResponse, TradingDaysResponse,
 	};
 
 	#[test]
@@ -2259,5 +4144,47 @@ mod tests {
 		.unwrap();
 		assert!(dragon_tiger.stock_items[0].concept_list.is_empty());
 		assert_eq!(dragon_tiger.stock_items[0].org_net_value, None);
+	}
+
+	#[test]
+	fn decodes_qdii_quota_array_with_unlimited_fund() {
+		let response: FundQuotaListResponse = serde_json::from_value(serde_json::json!([{
+			"name": "remen",
+			"sub_tab": [{
+				"name": "all",
+				"fund_list": [{
+					"thscode": "000001.OF",
+					"fund_name": "示例基金",
+					"quota": null,
+					"year": "0.00",
+					"classify": null
+				}]
+			}]
+		}]))
+		.unwrap();
+		let fund = &response.item[0].sub_tab[0].fund_list[0];
+		assert_eq!(fund.quota, None);
+		assert_eq!(fund.year.as_deref(), Some("0.00"));
+		assert_eq!(fund.classify, None);
+	}
+
+	#[test]
+	fn distinguishes_omitted_nav_and_drawdown_values_from_zero() {
+		let snapshot: FundPerformanceNavSnapshotResponse =
+			serde_json::from_value(serde_json::json!({
+				"item": [{"thscode": "000001.OF", "unit_nav": 1.25}]
+			}))
+			.unwrap();
+		assert_eq!(snapshot.item[0].unit_nav, Some(1.25));
+		assert_eq!(snapshot.item[0].adj_nav, None);
+
+		let drawdowns: FundPerformanceDrawdownsResponse =
+			serde_json::from_value(serde_json::json!({
+				"timestamp": 1_786_690_800_000_i64,
+				"item": [{"thscode": "000001.OF", "ticker": "000001", "year": 0}]
+			}))
+			.unwrap();
+		assert_eq!(drawdowns.item[0].year, Some(0.0));
+		assert_eq!(drawdowns.item[0].month, None);
 	}
 }

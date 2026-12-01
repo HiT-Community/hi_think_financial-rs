@@ -580,6 +580,510 @@ impl HiThinkFinancialClient {
 
 		self.request(PATH, Some(req)).await
 	}
+	/// 按完整股票代码反查所属行业、概念、地域和特色指数。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/a-share-index/constituents/ths-index-list-by-stock`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/a-share-index/#stock-sector-memberships)
+	pub async fn ths_index_list_by_stock(
+		&self,
+		req: types::ThsIndexListByStockRequest,
+	) -> anyhow::Result<types::ThsIndexListByStockResponse> {
+		const PATH: &str = "api/a-share-index/constituents/ths-index-list-by-stock";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 按交易日获取跌停股票池，支持分页和排序。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/a-share/special-data/limit-down-pool`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/limit-up-data/#跌停股票池)
+	pub async fn limit_down_pool(
+		&self,
+		req: types::LimitDownPoolRequest,
+	) -> anyhow::Result<types::LimitDownPoolResponse> {
+		const PATH: &str = "api/a-share/special-data/limit-down-pool";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 按交易日获取涨停后开板的股票，支持分页和排序。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/a-share/special-data/limit-break-pool`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/limit-up-data/#炸板股票池)
+	pub async fn limit_break_pool(
+		&self,
+		req: types::LimitBreakPoolRequest,
+	) -> anyhow::Result<types::LimitBreakPoolResponse> {
+		const PATH: &str = "api/a-share/special-data/limit-break-pool";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 获取封板率、涨停家数和各档位的连板晋级统计。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/a-share/special-data/limit-up-statistics`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/limit-up-statistics/)
+	pub async fn limit_up_statistics(
+		&self,
+		req: types::LimitUpStatisticsRequest,
+	) -> anyhow::Result<types::LimitUpStatisticsResponse> {
+		const PATH: &str = "api/a-share/special-data/limit-up-statistics";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 批量获取 A 股集合竞价的实时或终态快照。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/a-share/auction/snapshot`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/auction/#a股集合竞价快照)
+	pub async fn a_share_auction_snapshot(
+		&self,
+		req: types::AShareAuctionSnapshotRequest,
+	) -> anyhow::Result<types::AShareAuctionSnapshotResponse> {
+		const PATH: &str = "api/a-share/auction/snapshot";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 按日期获取短线风向标股票的集合竞价涨跌幅与标签。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/a-share/auction/short-term-benchmark`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/auction/#短线风向标竞价基准)
+	pub async fn a_share_auction_short_term_benchmark(
+		&self,
+		req: types::AShareAuctionShortTermBenchmarkRequest,
+	) -> anyhow::Result<types::AShareAuctionShortTermBenchmarkResponse> {
+		const PATH: &str = "api/a-share/auction/short-term-benchmark";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 按交易日、市场和异动类型筛选集合竞价个股机会。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/a-share/special-data/auction-stock-opportunities`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/auction-opportunities/#集合竞价个股机会筛选)
+	pub async fn auction_stock_opportunities(
+		&self,
+		req: types::AuctionStockOpportunitiesRequest,
+	) -> anyhow::Result<types::AuctionStockOpportunitiesResponse> {
+		const PATH: &str = "api/a-share/special-data/auction-stock-opportunities";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 获取集合竞价个股机会的可查询日期与默认历史日期。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/a-share/special-data/auction-opportunity-dates`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/auction-opportunities/#集合竞价可选交易日期)
+	pub async fn auction_opportunity_dates(
+		&self,
+	) -> anyhow::Result<types::AuctionOpportunityDatesResponse> {
+		const PATH: &str = "api/a-share/special-data/auction-opportunity-dates";
+
+		self.request(PATH, Some(types::AuctionOpportunityDatesRequest {})).await
+	}
+
+	/// 按市场和发行阶段查询 A 股新股发行及申购日历。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/a-share/ipo/calendar-list`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/a-share-ipo/)
+	pub async fn a_share_ipo_calendar_list(
+		&self,
+		req: types::AShareIpoCalendarListRequest,
+	) -> anyhow::Result<types::AShareIpoCalendarListResponse> {
+		const PATH: &str = "api/a-share/ipo/calendar-list";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 查询指定龙虎榜营业部的代表战绩。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/a-share/special-data/dragon-tiger-department-classic-record`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/dragon-tiger-department/#营业部经典战绩)
+	pub async fn dragon_tiger_department_classic_record(
+		&self,
+		req: types::DragonTigerDepartmentClassicRecordRequest,
+	) -> anyhow::Result<types::DragonTigerDepartmentClassicRecordResponse> {
+		const PATH: &str = "api/a-share/special-data/dragon-tiger-department-classic-record";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 按营业部查询历史龙虎榜记录，支持分页、排序和净买入金额筛选。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/a-share/special-data/dragon-tiger-department-history`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/dragon-tiger-department/#营业部历史上榜记录)
+	pub async fn dragon_tiger_department_history(
+		&self,
+		req: types::DragonTigerDepartmentHistoryRequest,
+	) -> anyhow::Result<types::DragonTigerDepartmentHistoryResponse> {
+		const PATH: &str = "api/a-share/special-data/dragon-tiger-department-history";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 查询个股在一日或三日上榜区间内的机构成交和席位明细。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/a-share/special-data/dragon-tiger-stock-institution`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/dragon-tiger-institution/)
+	pub async fn dragon_tiger_stock_institution(
+		&self,
+		req: types::DragonTigerStockInstitutionRequest,
+	) -> anyhow::Result<types::DragonTigerStockInstitutionResponse> {
+		const PATH: &str = "api/a-share/special-data/dragon-tiger-stock-institution";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 分页查询当前或历史的严重异动和重点监控记录。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/a-share/special-data/abnormal-monitor-list`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/abnormal-monitor/)
+	pub async fn abnormal_monitor_list(
+		&self,
+		req: types::AbnormalMonitorListRequest,
+	) -> anyhow::Result<types::AbnormalMonitorListResponse> {
+		const PATH: &str = "api/a-share/special-data/abnormal-monitor-list";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 查询基金经理履历、收益和雷达图对比数据。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/fund/managers/detail`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/fund-managers/#基金经理详情)
+	pub async fn fund_managers_detail(
+		&self,
+		req: types::FundManagersDetailRequest,
+	) -> anyhow::Result<types::FundManagersDetailResponse> {
+		const PATH: &str = "api/fund/managers/detail";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 查询基金经理的获奖记录、重仓资产和投资经历。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/fund/managers/experience`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/fund-managers/#从业经历)
+	pub async fn fund_managers_experience(
+		&self,
+		req: types::FundManagersExperienceRequest,
+	) -> anyhow::Result<types::FundManagersExperienceResponse> {
+		const PATH: &str = "api/fund/managers/experience";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 查询基金经理的代表基金、投资理念和行业偏好。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/fund/managers/investment-style`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/fund-managers/#投资风格)
+	pub async fn fund_managers_investment_style(
+		&self,
+		req: types::FundManagersInvestmentStyleRequest,
+	) -> anyhow::Result<types::FundManagersInvestmentStyleResponse> {
+		const PATH: &str = "api/fund/managers/investment-style";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 按指定区间查询基金经理收益与同类及基准收益序列。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/fund/managers/performance`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/fund-managers/#基金经理业绩)
+	pub async fn fund_managers_performance(
+		&self,
+		req: types::FundManagersPerformanceRequest,
+	) -> anyhow::Result<types::FundManagersPerformanceResponse> {
+		const PATH: &str = "api/fund/managers/performance";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 按报告期查询基金披露的历史股票持仓。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/fund/portfolio/stock-history`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/fund-portfolio/#基金历史股票持仓)
+	pub async fn fund_portfolio_stock_history(
+		&self,
+		req: types::FundPortfolioStockHistoryRequest,
+	) -> anyhow::Result<types::FundPortfolioStockHistoryResponse> {
+		const PATH: &str = "api/fund/portfolio/stock-history";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 按报告期查询基金披露的历史债券持仓。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/fund/portfolio/bond-history`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/fund-portfolio/#基金历史债券持仓)
+	pub async fn fund_portfolio_bond_history(
+		&self,
+		req: types::FundPortfolioBondHistoryRequest,
+	) -> anyhow::Result<types::FundPortfolioBondHistoryResponse> {
+		const PATH: &str = "api/fund/portfolio/bond-history";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 列出基金股票持仓的可查询报告期。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/fund/portfolio/stock-report-dates`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/fund-portfolio/#基金股票持仓报告日期)
+	pub async fn fund_portfolio_stock_report_dates(
+		&self,
+		req: types::FundPortfolioStockReportDatesRequest,
+	) -> anyhow::Result<types::FundPortfolioStockReportDatesResponse> {
+		const PATH: &str = "api/fund/portfolio/stock-report-dates";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 列出基金债券持仓的可查询报告期。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/fund/portfolio/bond-report-dates`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/fund-portfolio/#基金债券持仓报告日期)
+	pub async fn fund_portfolio_bond_report_dates(
+		&self,
+		req: types::FundPortfolioBondReportDatesRequest,
+	) -> anyhow::Result<types::FundPortfolioBondReportDatesResponse> {
+		const PATH: &str = "api/fund/portfolio/bond-report-dates";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 查询基金各报告期的大类资产配置比例。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/fund/portfolio/asset-allocation`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/fund-portfolio/#基金资产配置)
+	pub async fn fund_portfolio_asset_allocation(
+		&self,
+		req: types::FundPortfolioAssetAllocationRequest,
+	) -> anyhow::Result<types::FundPortfolioAssetAllocationResponse> {
+		const PATH: &str = "api/fund/portfolio/asset-allocation";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 查询基金各报告期的行业配置比例。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/fund/portfolio/industry-allocation`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/fund-portfolio/#基金行业配置)
+	pub async fn fund_portfolio_industry_allocation(
+		&self,
+		req: types::FundPortfolioIndustryAllocationRequest,
+	) -> anyhow::Result<types::FundPortfolioIndustryAllocationResponse> {
+		const PATH: &str = "api/fund/portfolio/industry-allocation";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 查询基金定期报告中的利润、净值和增长率等指标。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/fund/financials/indicators`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/fund-financials/#基金财务指标)
+	pub async fn fund_financials_indicators(
+		&self,
+		req: types::FundFinancialsIndicatorsRequest,
+	) -> anyhow::Result<types::FundFinancialsIndicatorsResponse> {
+		const PATH: &str = "api/fund/financials/indicators";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 查询基金各报告期的收入、费用和利润。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/fund/financials/income-statements`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/fund-financials/#基金利润表)
+	pub async fn fund_financials_income_statements(
+		&self,
+		req: types::FundFinancialsIncomeStatementsRequest,
+	) -> anyhow::Result<types::FundFinancialsIncomeStatementsResponse> {
+		const PATH: &str = "api/fund/financials/income-statements";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 查询基金各报告期的资产、负债和所有者权益。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/fund/financials/balance-sheets`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/fund-financials/#基金资产负债表)
+	pub async fn fund_financials_balance_sheets(
+		&self,
+		req: types::FundFinancialsBalanceSheetsRequest,
+	) -> anyhow::Result<types::FundFinancialsBalanceSheetsResponse> {
+		const PATH: &str = "api/fund/financials/balance-sheets";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 批量查询最多 20 只基金的最新单位净值与复权净值。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/fund/performance/nav-snapshot`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/fund-performance/#基金最新净值快照)
+	pub async fn fund_performance_nav_snapshot(
+		&self,
+		req: types::FundPerformanceNavSnapshotRequest,
+	) -> anyhow::Result<types::FundPerformanceNavSnapshotResponse> {
+		const PATH: &str = "api/fund/performance/nav-snapshot";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 在指定时间范围内查询基金日频的波动、趋势和估值指标。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/fund/performance/indicators-historical`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/fund-performance/#基金历史业绩指标)
+	pub async fn fund_performance_indicators_historical(
+		&self,
+		req: types::FundPerformanceIndicatorsHistoricalRequest,
+	) -> anyhow::Result<types::FundPerformanceIndicatorsHistoricalResponse> {
+		const PATH: &str = "api/fund/performance/indicators-historical";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 查询单只或多只基金在各统计区间的最大回撤。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/fund/performance/drawdowns`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/fund-performance/#基金最大回撤)
+	pub async fn fund_performance_drawdowns(
+		&self,
+		req: types::FundPerformanceDrawdownsRequest,
+	) -> anyhow::Result<types::FundPerformanceDrawdownsResponse> {
+		const PATH: &str = "api/fund/performance/drawdowns";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 按分类汇总 QDII 基金的额度、数量与可购状态。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/fund/quota/summary`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/fund-quota/#qdii额度汇总)
+	pub async fn fund_quota_summary(
+		&self,
+		req: types::FundQuotaSummaryRequest,
+	) -> anyhow::Result<types::FundQuotaSummaryResponse> {
+		const PATH: &str = "api/fund/quota/summary";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 按分类查询 QDII 基金的申购额度，支持可购状态筛选。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/fund/quota/list`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/fund-quota/#qdii额度列表)
+	pub async fn fund_quota_list(
+		&self,
+		req: types::FundQuotaListRequest,
+	) -> anyhow::Result<types::FundQuotaListResponse> {
+		const PATH: &str = "api/fund/quota/list";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 根据给定买卖条件和买入规则查询回测结果。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/fund/backtest/result`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/fund-backtest/#基金在线回测)
+	pub async fn fund_backtest_result(
+		&self,
+		req: types::FundBacktestResultRequest,
+	) -> anyhow::Result<types::FundBacktestResultResponse> {
+		const PATH: &str = "api/fund/backtest/result";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 列出回测买卖条件可用的指标和操作符。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/fund/backtest/indicators`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/fund-backtest/#基金回测可用指标)
+	pub async fn fund_backtest_indicators(
+		&self,
+	) -> anyhow::Result<types::FundBacktestIndicatorsResponse> {
+		const PATH: &str = "api/fund/backtest/indicators";
+
+		self.request(PATH, Some(types::FundBacktestIndicatorsRequest {})).await
+	}
+
+	/// 按基金公司 ID 查询公司资料与管理规模。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/fund/companies/detail`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/fund-company/)
+	pub async fn fund_companies_detail(
+		&self,
+		req: types::FundCompaniesDetailRequest,
+	) -> anyhow::Result<types::FundCompaniesDetailResponse> {
+		const PATH: &str = "api/fund/companies/detail";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 查询基金历次分红及分红汇总。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/fund/corporate-actions/dividends`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/fund-corporate-actions/)
+	pub async fn fund_corporate_actions_dividends(
+		&self,
+		req: types::FundCorporateActionsDividendsRequest,
+	) -> anyhow::Result<types::FundCorporateActionsDividendsResponse> {
+		const PATH: &str = "api/fund/corporate-actions/dividends";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 查询基金及其同类分组的诊断数据。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/fund/diagnostics/detail`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/fund-diagnostics/)
+	pub async fn fund_diagnostics_detail(
+		&self,
+		req: types::FundDiagnosticsDetailRequest,
+	) -> anyhow::Result<types::FundDiagnosticsDetailResponse> {
+		const PATH: &str = "api/fund/diagnostics/detail";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 查询基金定期披露的前十大持有人。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/fund/holders/top`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/fund-holders/#基金前十大持有人)
+	pub async fn fund_holders_top(
+		&self,
+		req: types::FundHoldersTopRequest,
+	) -> anyhow::Result<types::FundHoldersTopResponse> {
+		const PATH: &str = "api/fund/holders/top";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 按基金查询资讯列表，支持游标翻页。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/fund/news/article-list`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/fund-news/)
+	pub async fn fund_news_article_list(
+		&self,
+		req: types::FundNewsArticleListRequest,
+	) -> anyhow::Result<types::FundNewsArticleListResponse> {
+		const PATH: &str = "api/fund/news/article-list";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 查询当前募集或即将募集的基金。
+	///
+	/// 接口地址为 `GET https://fuyao.aicubes.cn/api/fund/offerings/list`。
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/fund-offerings/)
+	pub async fn fund_offerings_list(
+		&self,
+		req: types::FundOfferingsListRequest,
+	) -> anyhow::Result<types::FundOfferingsListResponse> {
+		const PATH: &str = "api/fund/offerings/list";
+
+		self.request(PATH, Some(req)).await
+	}
 }
 
 #[cfg(test)]
