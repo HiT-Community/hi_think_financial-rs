@@ -82,6 +82,19 @@ cargo run
 
 ## 常用案例
 
+### 按市场或资产类别查标的
+
+这两个接口共用 `TickerAssetType`。请求用 `asset_type` 筛选，响应的 `data.item[].asset_type` 表示每条标的所属的类别。
+
+- 标的检索 `GET /api/meta/tickers/search` · [官方文档](https://fuyao.aicubes.cn/docs/api-reference/ticker-search/)
+- 标的列表 `GET /api/meta/tickers/list` · [官方文档](https://fuyao.aicubes.cn/docs/api-reference/ticker-list/)
+
+用 `ticker_search_with_filters` 按交易所和多个资产类别筛选，用 `ticker_list_with_filters` 分页获取多个资产类别的代码表。例如查询 ETF 和 LOF 时，可传 `asset_types: vec![types::TickerAssetType::FundEtf, types::TickerAssetType::FundLof]`。列表省略资产筛选时返回全部类别，只需要 A 股时请显式指定 `AShare`。查询结果包含可空的上市日期、到期日、最后交易日和最后交割日。
+
+### 查询 A 股交易日历
+
+`trading_days()` 查询以上海时区今日为终点的过去一年交易日。指定区间时调用 `trading_days_in_range`，传入 `types::TradingDaysRangeRequest { start_date: "20260501".into(), end_date: "20260531".into() }`。起止日期均包含在查询区间内，单次最多十个自然年。
+
 ### 查询 A 股实时快照
 
 ```rust
@@ -258,14 +271,16 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 - `thscode` 使用带交易所后缀的同花顺代码，例如 `600519.SH`、`000001.SZ`。
 - 多标的接口使用英文逗号拼接，例如 `600519.SH,000001.SZ`。
-- 时间区间参数通常使用 Unix 毫秒时间戳，日期参数通常使用 `yyyy-MM-dd` 字符串；具体以官方接口文档为准。
+- 时间区间参数通常使用 Unix 毫秒时间戳，日期格式以各端点为准。交易日历使用 `yyyyMMdd`。
 - 请求结构体中的 `Option` 字段传 `None` 时会省略该查询参数，由服务端使用默认值。
 
 ## 提供的接口
 
 - 标的检索与代码表
-- 基金资料、重仓股、净值、收益、持有人结构与 ETF 行情
-- A 股行情快照与历史 K 线
+- 基金资料、重仓股、净值、收益与持有人结构
+- 场内 ETF/LOF 行情快照，通过 `fund_market_snapshot` 的 `thscode` 参数一次查询最多 100 个证券代码
+- ETF 前复权历史日 K 线，通过 `fund_market_historical` 查询单只 ETF，响应的 `adjust` 字段为 `null`
+- A 股行情快照、历史 K 线与估值快照（`a_share_valuations_snapshot`）
 - 全市场日 K、近十日 K 线与复权因子数据导出
 - 除复权因子
 - 利润表、资产负债表、现金流量表与财务指标

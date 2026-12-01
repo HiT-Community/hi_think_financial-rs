@@ -15,7 +15,12 @@ pub struct ApiResponse<T: DeserializeOwned> {
 	pub data: Option<T>,
 }
 
-/// 标的检索接口的资产类别。
+/// 标的元数据接口共用的资产类别。
+///
+/// - 标的检索 `GET /api/meta/tickers/search`。见[官方文档](https://fuyao.aicubes.cn/docs/api-reference/ticker-search/)。
+/// - 标的列表 `GET /api/meta/tickers/list`。见[官方文档](https://fuyao.aicubes.cn/docs/api-reference/ticker-list/)。
+///
+/// 请求用 `asset_type` 筛选资产类别，响应的 `data.item[].asset_type` 表示该标的所属的单一类别。
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum TickerAssetType {
@@ -23,13 +28,54 @@ pub enum TickerAssetType {
 	AShare,
 	/// A 股指数。
 	AShareIndex,
+	/// 场外公募基金。
+	FundOtc,
+	/// ETF 基金。
+	FundEtf,
+	/// LOF 基金。
+	FundLof,
+	/// 公募 REITs。
+	FundReits,
+	/// 外汇。
+	Forex,
+	/// 期货。
+	Futures,
+	/// 期货商品指数合约。
+	FuturesCommodityIndex,
+	/// 期权。
+	Options,
+}
+
+impl TickerAssetType {
+	fn as_str(self) -> &'static str {
+		match self {
+			Self::AShare => "a-share",
+			Self::AShareIndex => "a-share-index",
+			Self::FundOtc => "fund-otc",
+			Self::FundEtf => "fund-etf",
+			Self::FundLof => "fund-lof",
+			Self::FundReits => "fund-reits",
+			Self::Forex => "forex",
+			Self::Futures => "futures",
+			Self::FuturesCommodityIndex => "futures-commodity-index",
+			Self::Options => "options",
+		}
+	}
+}
+
+fn serialize_ticker_asset_types<S: serde::Serializer>(
+	types: &[TickerAssetType],
+	serializer: S,
+) -> Result<S::Ok, S::Error> {
+	let names: Vec<_> = types.iter().map(|asset_type| asset_type.as_str()).collect();
+	serializer.serialize_str(&names.join(","))
 }
 
 /// 标的检索请求参数。
 ///
 /// 接口地址：`GET /api/meta/tickers/search`。
 ///
-/// 接口文档：https://fuyao.aicubes.cn/docs/api-reference/ticker-search/
+/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/ticker-search/)。
 #[derive(Debug, Serialize)]
 pub struct TickerSearchRequest {
 	/// 搜索关键词，支持完整 thscode、ticker 代码或中英文名称的子串匹配。
@@ -49,11 +95,31 @@ impl TickerSearchRequest {
 	}
 }
 
+/// 标的检索请求，支持交易所和多个资产类别筛选。
+#[derive(Debug, Serialize)]
+pub struct TickerSearchQuery {
+	/// 搜索关键词，支持完整 thscode、ticker 代码或中英文名称的子串匹配。
+	pub q: String,
+	/// 可选的交易所代码，例如 `SH`、`CFFEX` 或 `SZSE`。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub exchange: Option<String>,
+	/// 资产类别过滤条件。空列表省略该参数。
+	#[serde(
+		rename = "asset_type",
+		skip_serializing_if = "Vec::is_empty",
+		serialize_with = "serialize_ticker_asset_types"
+	)]
+	pub asset_types: Vec<TickerAssetType>,
+	/// 可选的返回条数上限，服务端默认值为 10，最大值为 50。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub limit: Option<u8>,
+}
+
 /// 标的检索接口的响应数据。
 ///
 /// 接口地址：`GET /api/meta/tickers/search`。
 ///
-/// 接口文档：https://fuyao.aicubes.cn/docs/api-reference/ticker-search/
+/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/ticker-search/)。
 #[derive(Debug, Deserialize)]
 pub struct TickerSearchResponse {
 	/// 当前代码表快照的上游加载时间，单位为毫秒。
@@ -71,12 +137,20 @@ pub struct TickerSearchItem {
 	pub ticker: String,
 	/// 标的展示名称。
 	pub name: String,
-	/// 交易所后缀；无后缀的指数会返回 `null`。
+	/// 交易所后缀。场外基金和无后缀的指数可返回 `null`。
 	pub exchange: Option<String>,
 	/// 对外资产类别。
 	pub asset_type: TickerAssetType,
 	/// 币种代码，A 股当前固定为 `CNY`。
 	pub currency: String,
+	/// 上市日期，格式为 `yyyy-MM-dd`。
+	pub list_date: Option<String>,
+	/// 合约到期日，格式为 `yyyy-MM-dd`。
+	pub end_date: Option<String>,
+	/// 最后交易日，格式为 `yyyy-MM-dd`。
+	pub last_trade_date: Option<String>,
+	/// 最后交割日，格式为 `yyyy-MM-dd`。
+	pub last_delivery_date: Option<String>,
 }
 
 /// 标的列表获取接口的请求参数。
@@ -84,13 +158,31 @@ pub struct TickerSearchItem {
 /// 接口地址：`GET /api/meta/tickers/list`。
 #[derive(Debug, Serialize)]
 pub struct TickerListRequest {
-	/// 可选的资产类别；省略时服务端默认返回 A 股。
+	/// 可选的资产类别。省略时服务端返回全部类型。
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub asset_type: Option<TickerAssetType>,
 	/// 可选的单页返回条数；服务端默认值为 1000，最大为 10000。
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub limit: Option<u16>,
 	/// 可选的分页偏移量；服务端默认值为 0。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub offset: Option<u64>,
+}
+
+/// 标的列表请求，支持同时按多个资产类别筛选。
+#[derive(Debug, Default, Serialize)]
+pub struct TickerListQuery {
+	/// 资产类别过滤条件。空列表由服务端返回全部类型。
+	#[serde(
+		rename = "asset_type",
+		skip_serializing_if = "Vec::is_empty",
+		serialize_with = "serialize_ticker_asset_types"
+	)]
+	pub asset_types: Vec<TickerAssetType>,
+	/// 可选的单页返回条数，服务端默认值为 1000，最大值为 10000。
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub limit: Option<u16>,
+	/// 可选的分页偏移量，服务端默认值为 0。
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub offset: Option<u64>,
 }
@@ -505,6 +597,15 @@ pub struct FinancialIndicator {
 	pub index_id: String,
 	/// 指标原始数值字符串；上游缺失时为 `null`。
 	pub value: Option<String>,
+}
+
+/// A 股交易日历的闭区间查询参数，单次最多十个自然年。
+#[derive(Debug, Serialize)]
+pub struct TradingDaysRangeRequest {
+	/// 起始日期，格式为 `yyyyMMdd`，含当天。
+	pub start_date: String,
+	/// 结束日期，格式为 `yyyyMMdd`，含当天。
+	pub end_date: String,
 }
 
 /// A 股交易日历接口的响应数据。
@@ -1234,14 +1335,14 @@ pub struct FundHoldingItem {
 	pub hold_ratio: f64,
 }
 
-/// 单只 ETF 行情快照接口的请求参数。
+/// 场内 ETF 和 LOF 行情快照接口的请求参数。
 #[derive(Debug, Serialize)]
 pub struct FundMarketSnapshotRequest {
-	/// 单只 ETF 的完整同花顺代码。
+	/// 1 至 100 个完整 ETF 或 LOF 代码，以英文逗号分隔。
 	pub thscode: String,
 }
 
-/// 单只 ETF 行情快照接口的响应数据。
+/// 场内 ETF 和 LOF 行情快照接口的响应数据。
 #[derive(Debug, Deserialize)]
 pub struct FundMarketSnapshotResponse {
 	/// 快照的上游有效时间；无有效数据时为 `null`。
@@ -1250,12 +1351,12 @@ pub struct FundMarketSnapshotResponse {
 	pub item: Vec<FundMarketSnapshotItem>,
 }
 
-/// 单条 ETF 行情快照记录。
+/// 单条 ETF 或 LOF 行情快照记录。
 #[derive(Debug, Deserialize)]
 pub struct FundMarketSnapshotItem {
-	/// ETF 的完整同花顺代码。
+	/// ETF 或 LOF 的完整同花顺代码。
 	pub thscode: String,
-	/// ETF 的纯基金代码。
+	/// 不含交易所后缀的基金代码。
 	pub ticker: String,
 	/// 最新价。
 	pub last_price: f64,
@@ -1304,9 +1405,9 @@ pub struct FundMarketHistoricalResponse {
 	pub thscode: String,
 	/// K 线周期，当前固定为 `1d`。
 	pub interval: PriceInterval,
-	/// ETF 当前没有复权语义，服务端固定返回 `null`。
+	/// 服务端固定返回 `null`，价格字段采用前复权口径。
 	pub adjust: Option<PriceAdjust>,
-	/// 历史日 K 线记录。
+	/// 前复权历史日 K 线记录。
 	pub item: Vec<PriceBarItem>,
 }
 
@@ -1493,7 +1594,33 @@ mod tests {
 	}
 
 	#[test]
+	fn serializes_all_ticker_asset_types_for_single_and_multi_type_filters() {
+		let types = [
+			(TickerAssetType::AShare, "a-share"),
+			(TickerAssetType::AShareIndex, "a-share-index"),
+			(TickerAssetType::FundOtc, "fund-otc"),
+			(TickerAssetType::FundEtf, "fund-etf"),
+			(TickerAssetType::FundLof, "fund-lof"),
+			(TickerAssetType::FundReits, "fund-reits"),
+			(TickerAssetType::Forex, "forex"),
+			(TickerAssetType::Futures, "futures"),
+			(TickerAssetType::FuturesCommodityIndex, "futures-commodity-index"),
+			(TickerAssetType::Options, "options"),
+		];
+		for (asset_type, name) in types {
+			assert_eq!(asset_type.as_str(), name);
+			let serialized = serde_json::to_string(&asset_type).unwrap();
+			assert_eq!(serialized, format!("\"{name}\""));
+			assert_eq!(serde_json::from_str::<TickerAssetType>(&serialized).unwrap(), asset_type);
+		}
+		assert_eq!(serde_urlencoded::to_string(super::TickerListQuery::default()).unwrap(), "");
+	}
+
+	#[test]
 	fn serializes_fund_requests() {
+		let snapshot = super::FundMarketSnapshotRequest { thscode: "510300.SH,161725.SZ".into() };
+		assert_eq!(serde_urlencoded::to_string(snapshot).unwrap(), "thscode=510300.SH%2C161725.SZ");
+
 		let nav = super::FundPerformanceNavRequest {
 			fund_type: super::FundType::Exchange,
 			thscode: "510300.SH".to_string(),

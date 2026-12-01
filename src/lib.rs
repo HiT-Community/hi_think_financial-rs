@@ -75,7 +75,7 @@ impl HiThinkFinancialClient {
 	///
 	/// 接口地址：`GET /api/meta/tickers/search`。
 	///
-	/// 接口文档：https://fuyao.aicubes.cn/docs/api-reference/ticker-search/
+	/// [官方接口文档](https://fuyao.aicubes.cn/docs/api-reference/ticker-search/)。
 	///
 	/// `limit` 省略时由服务端使用默认值 10。
 	pub async fn ticker_search(
@@ -87,12 +87,32 @@ impl HiThinkFinancialClient {
 		self.request(PATH, Some(req)).await
 	}
 
-	/// 按资产类别分页获取标的代码表。
+	/// 检索标的，可同时按交易所和多个资产类别筛选。
+	pub async fn ticker_search_with_filters(
+		&self,
+		req: types::TickerSearchQuery,
+	) -> anyhow::Result<types::TickerSearchResponse> {
+		const PATH: &str = "api/meta/tickers/search";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 分页获取标的代码表。省略资产类别时，服务端返回全部类型。
 	///
 	/// 接口地址：`GET /api/meta/tickers/list`。
 	pub async fn ticker_list(
 		&self,
 		req: types::TickerListRequest,
+	) -> anyhow::Result<types::TickerListResponse> {
+		const PATH: &str = "api/meta/tickers/list";
+
+		self.request(PATH, Some(req)).await
+	}
+
+	/// 分页获取标的代码表，可同时筛选多个资产类别。
+	pub async fn ticker_list_with_filters(
+		&self,
+		req: types::TickerListQuery,
 	) -> anyhow::Result<types::TickerListResponse> {
 		const PATH: &str = "api/meta/tickers/list";
 
@@ -159,7 +179,7 @@ impl HiThinkFinancialClient {
 		self.request(PATH, Some(req)).await
 	}
 
-	/// 获取单只 ETF 的最新行情快照。
+	/// 获取最多 100 只场内 ETF 或 LOF 的最新行情快照。
 	///
 	/// 接口地址：`GET /api/fund/market/snapshot`。
 	pub async fn fund_market_snapshot(
@@ -171,7 +191,7 @@ impl HiThinkFinancialClient {
 		self.request(PATH, Some(req)).await
 	}
 
-	/// 获取单只 ETF 的历史日 K 线。
+	/// 获取单只 ETF 的前复权历史日 K 线，查询窗口最长五个自然年。
 	///
 	/// 接口地址：`GET /api/fund/market/historical`。
 	pub async fn fund_market_historical(
@@ -318,6 +338,16 @@ impl HiThinkFinancialClient {
 		const PATH: &str = "api/a-share/calendar/trading-days";
 
 		self.request::<types::TradingDaysResponse, ()>(PATH, None).await
+	}
+
+	/// 查询指定闭区间内的 A 股交易日，起止日期使用 `yyyyMMdd`，单次最多十个自然年。
+	pub async fn trading_days_in_range(
+		&self,
+		req: types::TradingDaysRangeRequest,
+	) -> anyhow::Result<types::TradingDaysResponse> {
+		const PATH: &str = "api/a-share/calendar/trading-days";
+
+		self.request(PATH, Some(req)).await
 	}
 
 	/// 按标签获取同花顺指数列表。
@@ -562,6 +592,110 @@ mod tests {
 			"GET /api/meta/tickers/list?asset_type=a-share&limit=25&offset=50 HTTP/1.1\r\n"
 		));
 		assert!(request.to_ascii_lowercase().contains("x-api-key: test-api-key\r\n"));
+	}
+
+	#[tokio::test]
+	async fn ticker_queries_send_filters_and_accept_a_mixed_asset_list() {
+		let data = serde_json::json!({
+			"timestamp": 1716105600000_i64,
+			"item": [
+				{
+					"thscode": "510300.SH",
+					"ticker": "510300",
+					"name": "ETF",
+					"exchange": "SH",
+					"asset_type": "fund-etf",
+					"currency": "CNY",
+					"list_date": "2012-05-28",
+					"end_date": null
+				},
+				{
+					"thscode": "IF2612.CFE",
+					"ticker": "IF2612",
+					"name": "Future",
+					"exchange": "CFFEX",
+					"asset_type": "futures",
+					"currency": "CNY",
+					"end_date": "2026-12-18",
+					"last_trade_date": "2026-12-18",
+					"last_delivery_date": "2026-12-18"
+				}
+			]
+		});
+		let body = serde_json::json!({
+			"code": 0,
+			"message": "success",
+			"request_id": "request-id",
+			"data": data
+		})
+		.to_string();
+		let (base_url, server) = spawn_server(body.clone());
+		let response = client_for(base_url)
+			.ticker_list_with_filters(types::TickerListQuery {
+				asset_types: vec![types::TickerAssetType::FundEtf, types::TickerAssetType::Futures],
+				limit: Some(25),
+				offset: Some(50),
+			})
+			.await
+			.unwrap();
+		assert!(server.join().unwrap().starts_with(
+			"GET /api/meta/tickers/list?asset_type=fund-etf%2Cfutures&limit=25&offset=50 HTTP/1.1\r\n"
+		));
+		let etf = &response.item[0];
+		assert_eq!(etf.asset_type, types::TickerAssetType::FundEtf);
+		assert_eq!(etf.list_date.as_deref(), Some("2012-05-28"));
+		assert_eq!(etf.end_date, None);
+		assert_eq!(etf.last_delivery_date, None);
+		let future = &response.item[1];
+		assert_eq!(future.asset_type, types::TickerAssetType::Futures);
+		assert_eq!(future.end_date.as_deref(), Some("2026-12-18"));
+		assert_eq!(future.last_trade_date.as_deref(), Some("2026-12-18"));
+		assert_eq!(future.last_delivery_date.as_deref(), Some("2026-12-18"));
+
+		let (base_url, server) = spawn_server(body);
+		client_for(base_url)
+			.ticker_search_with_filters(types::TickerSearchQuery {
+				q: "IF".into(),
+				exchange: Some("CFFEX".into()),
+				asset_types: vec![types::TickerAssetType::Futures, types::TickerAssetType::Options],
+				limit: None,
+			})
+			.await
+			.unwrap();
+		assert!(server.join().unwrap().starts_with(
+			"GET /api/meta/tickers/search?q=IF&exchange=CFFEX&asset_type=futures%2Coptions HTTP/1.1\r\n"
+		));
+	}
+
+	#[tokio::test]
+	async fn trading_days_supports_default_and_explicit_ranges() {
+		let body = r#"{
+			"code": 0,
+			"message": "success",
+			"request_id": "request-id",
+			"data": { "timestamp": 1716105600000, "item": [] }
+		}"#;
+		let (base_url, server) = spawn_server(body.to_string());
+		client_for(base_url).trading_days().await.unwrap();
+		assert!(
+			server
+				.join()
+				.unwrap()
+				.starts_with("GET /api/a-share/calendar/trading-days HTTP/1.1\r\n")
+		);
+
+		let (base_url, server) = spawn_server(body.to_string());
+		let response = client_for(base_url)
+			.trading_days_in_range(types::TradingDaysRangeRequest {
+				start_date: "20260501".into(),
+				end_date: "20260501".into(),
+			})
+			.await
+			.unwrap();
+		assert!(response.item.is_empty());
+		assert!(server.join().unwrap().starts_with(
+			"GET /api/a-share/calendar/trading-days?start_date=20260501&end_date=20260501 HTTP/1.1\r\n"
+		));
 	}
 
 	#[tokio::test]
