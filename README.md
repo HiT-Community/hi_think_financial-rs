@@ -276,6 +276,17 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 - 个股异动原因列表与批量查询
 - 龙虎榜
 
+## 开发
+
+贡献代码前，准备好 Python 3、pre-commit 和 Go，然后在仓库根目录安装 Git hooks。
+
+```bash
+go install github.com/conventionalcommit/commitlint@v0.10.1
+pre-commit install
+```
+
+将 `commitlint` 的安装目录加入 `PATH`，默认是 `$(go env GOPATH)/bin`。`pre-commit` hook 会阻止直接向 `master` 或 `main` 提交，`commit-msg` hook 会检查提交信息，例如 `fix: handle rate limits`。
+
 ## 文档
 
 - [官方文档](https://fuyao.aicubes.cn/docs/)
